@@ -8,7 +8,7 @@ The trade channel at `/v1/openp2p/chat` carries real-time communication between 
 
 ## Connecting
 
-WebSocket upgrades can't carry an `Authorization` header, so the channel authenticates with a short-lived, single-use ticket:
+Browser WebSocket APIs cannot set a custom `Authorization` header. The Sails channel authenticates with a short-lived, single-use ticket:
 
 <Steps>
   <Step title="Get a ticket">
@@ -47,7 +47,7 @@ Every frame is JSON with a `type` and a `payload`:
 
 | Type | Payload | Description |
 |---|---|---|
-| `JOIN_TRADE` | `{ "tradeId": "…" }` | Subscribe to a trade's events. Required before sending or receiving for that trade. |
+| `JOIN_TRADE` | `{ "tradeId": "…" }` | Subscribe to a trade's events. Subscribes to room events; send authorization is checked separately against trade membership. |
 | `SEND_MESSAGE` | `{ "tradeId": "…", "content": "…", "msgType": "TEXT" }` | Send a message to your counterparty. `content` is 1–10,000 characters; `msgType` is `TEXT` (default), `IMAGE`, or `FILE`. Rate-limited per participant. |
 | `LEAVE_TRADE` | `{ "tradeId": "…" }` | Unsubscribe from a trade without closing the connection. |
 | `PING` | `{}` | Keep-alive. The server replies with `PONG`. |
@@ -90,20 +90,23 @@ channel.onConnectionStateChange((state) => {
   console.log('Connection:', state);
 });
 
-channel.send({ content: 'I have sent the payment.' });
-
-channel.leave(); // stop receiving events for this trade
-channel.close(); // close the connection
+// Send only after connection and subscription readiness are established.
+// Do not send or close immediately after constructing the channel.
+// At teardown, channel.close() stops reconnecting.
 ```
 
 | Method | Description |
 | --- | --- |
 | `onMessage(handler)` | Called for every `NEW_MESSAGE`. |
 | `onEvent(handler)` | Called for every server frame, including status, presence, and risk events. |
-| `send({ content, msgType? })` | Send a message to the counterparty. |
+| `send({ content, msgType? })` | Sends a frame on the socket; not queued before connection and not a delivery acknowledgement. |
 | `onConnectionStateChange(handler)` | Receives `'open'`, `'reconnecting'`, or `'closed'`. `'closed'` means `close()` was called or reconnection gave up. |
-| `leave()` | Send `LEAVE_TRADE`; the connection stays open. |
+| `leave()` | Send `LEAVE_TRADE`; the socket stays open and a later reconnect can rejoin. Use `close()` for permanent teardown. |
 | `close()` | Close the connection and stop reconnecting. |
+
+<Note>
+  The SDK emits `open` before sending `JOIN_TRADE`; the server currently has no dedicated join acknowledgement to the joining socket. Do not treat connection state as subscription confirmation. Handle `ERROR` frames and reconcile persisted messages. Live `NEW_MESSAGE` payloads use `messageId` and `timestamp`, while history uses `id` and `createdAt`.
+</Note>
 
 ## Catching up after a disconnection
 
@@ -131,4 +134,4 @@ Content-Type: application/json
 }
 ```
 
-`missedMessages` holds up to 100 messages created after `sinceMessageCreatedAt`, oldest first. Omit the field to start from the beginning of the conversation. Only the trade's buyer or seller can call it. In the SDK, the same call is `client.openp2p.reconcileTrade(tradeId, sinceMessageCreatedAt)`.
+`missedMessages` holds up to 100 messages created after `sinceMessageCreatedAt`, oldest first. For a full history, use the paginated messages endpoint (`items`, `total`, `hasMore`, `nextOffset`). The reconcile response is bounded; a single response is not proof of completeness. Only the trade's buyer or seller can call it. In the SDK, the same call is `client.openp2p.reconcileTrade(tradeId, sinceMessageCreatedAt)`.
