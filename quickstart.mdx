@@ -1,7 +1,7 @@
 ---
-title: "Sails Protocol Quickstart: P2P Trade in 15 Minutes"
+title: "Run a simulated P2P trade"
 sidebarTitle: "Quickstart"
-description: "Run a local Sails node, install the Sails P2P Trading SDK, and complete a full P2P trade — identity, offer, trade, chat, escrow, release, and rating — in under 15 minutes."
+description: "Run a local Sails node, install the SDK, register two participants, publish an offer and exercise a simulated escrow lifecycle without real funds."
 ---
 
 This guide runs a complete trade with the Sails P2P Trading SDK against a local node: two participants register, one publishes an offer, the other opens a trade, they chat, and the escrow is locked, paid, and released. It uses only the SDK's public API.
@@ -63,10 +63,10 @@ This guide runs a complete trade with the Sails P2P Trading SDK against a local 
     </Warning>
   </Step>
   <Step title="Register the buyer's payout address">
-    Releases always pay out to the beneficiary's registered address for the asset — never to an address passed at release time. Register it before trading:
+    Releases always pay out to the beneficiary's registered address for the asset — never to an address passed at release time. Register a disposable example address before trading. This address is for MOCK only; never send real funds to it:
 
     ```typescript
-    await buyer.settlement.setPayoutAddress({ asset: 'USDT_ERC20', address: '0xYourBuyerAddress' });
+    await buyer.settlement.setPayoutAddress({ asset: 'USDT_ERC20', address: '0x0000000000000000000000000000000000000001' });
     ```
   </Step>
   <Step title="Publish an offer">
@@ -87,7 +87,8 @@ This guide runs a complete trade with the Sails P2P Trading SDK against a local 
   <Step title="Discover it and open a trade">
     ```typescript
     const { offers } = await buyer.liquidity.discover({ asset: 'USDT_ERC20', side: 'SELL', limit: 20 });
-    const chosen = offers.find((o) => o.id === offer.id)!;
+    const chosen = offers.find((o) => o.id === offer.id);
+    if (!chosen) throw new Error('Offer not found in discovery results');
     
     const trade = await buyer.openp2p.trade(chosen.id, '10');
     ```
@@ -107,14 +108,14 @@ This guide runs a complete trade with the Sails P2P Trading SDK against a local 
   </Step>
   <Step title="Lock, pay, release">
     ```typescript
-    // Seller creates and locks the escrow.
-    const escrow = await seller.settlement.create({ tradeId: trade.id, lockedAmount: '10', asset: 'USDT_ERC20' });
+    // Seller explicitly selects simulated settlement.
+    const escrow = await seller.settlement.create({ tradeId: trade.id, lockedAmount: '10', asset: 'USDT_ERC20', type: 'MOCK' });
     await seller.settlement.lock(escrow.id);
     
-    // Buyer pays off-chain (PIX), then records it.
+    // Simulate the buyer reporting payment. Do not send a real PIX.
     await buyer.settlement.markPaymentSent(escrow.id);
     
-    // Seller confirms receipt and releases to the buyer's registered address.
+    // Simulate the seller confirming receipt and releasing the MOCK escrow.
     const released = await seller.settlement.release(escrow.id);
     console.log(released.status); // COMPLETED
     ```
@@ -131,7 +132,7 @@ This guide runs a complete trade with the Sails P2P Trading SDK against a local 
 </Steps>
 
 <Tip>
-  Production nodes enforce capability grants. After authenticating against one, call `client.capabilities.ensureCanonicalGrants(participantId)` once — it's idempotent. See [Capabilities](/api/capabilities).
+  If capability enforcement is enabled in your local environment, follow the consent and grant flow after authentication. The reference runtime is not approved for production. See [Capabilities](/api/capabilities).
 </Tip>
 
 ## Next steps
