@@ -10,7 +10,7 @@ Sails Protocol is built from nine composable primitives. Every financial transac
 
 <CardGroup cols={2}>
   <Card title="Identity" icon="key" href="/concepts/identity">
-    **WHO is participating.** Every participant is an Ed25519 keypair — self-sovereign, portable across wallets and platforms, with no centralized registry. Your keypair is your identity.
+    **WHO is participating.** Economic identity is represented by the participant's Ed25519 public key. Registration and session state are node-local; cross-operator portability and recovery require separate evidence.
   </Card>
   <Card title="Intent" icon="bullseye" href="/concepts/intents">
     **WHAT someone wants to happen.** An Intent is a machine-readable expression of a desired outcome — "buy 0.01 BTC at most $46,000 via PIX" — rather than an imperative command. The protocol coordinates around it.
@@ -28,7 +28,7 @@ Sails Protocol is built from nine composable primitives. Every financial transac
     **WHY to trust a counterparty.** An outcome-based trust score computed from real settlement outcomes and tied to an Identity — not to any platform, app, or email address. Ratings never move it.
   </Card>
   <Card title="Agent" icon="robot" href="/concepts/protocol-primitives">
-    **WHO (or what) assists a participant.** Local AI (QVAC) drafts intents and offers, assesses risk, flags social-engineering patterns, and can propose advisory dispute rulings. It never negotiates, signs, or moves funds on anyone's behalf.
+    **WHO (or what) assists a participant.** Local AI (QVAC) drafts intents and offers, assesses risk, flags social-engineering patterns, and can propose advisory dispute rulings. Bounded discovery and proposals are supported; human approval precedes trade admission. QVAC has no autonomous settlement authority.
   </Card>
   <Card title="Proof" icon="shield-check" href="/concepts/protocol-primitives">
     **HOW a claim gets verified.** A structured `Claim → Proof → Verification` chain represents verifiable assertions for off-chain events — payment receipts, collateral proofs, delivery confirmations — in a single consistent format any module can consume.

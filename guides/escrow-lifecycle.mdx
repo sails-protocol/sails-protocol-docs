@@ -25,24 +25,24 @@ CREATED → FUNDS_LOCKED → PAYMENT_PENDING → COMPLETED
 | `REFUNDED` | Funds were returned to the seller. |
 | `SPLIT` | An arbiter split the funds between buyer and seller. |
 | `DISPUTED` | A party opened a dispute; funds wait for a ruling. |
-| `EXPIRED` | The timelock passed before payment; the seller can recover through arbitration. |
+| `EXPIRED` | The applicable escrow deadline passed. Recovery depends on the rail and required signatures; Bitcoin Gen-1 MULTISIG does not provide unilateral on-chain timelock recovery. |
 
 ## Providers
 
 | Provider | Custody model | Release | Maturity |
 | --- | --- | --- | --- |
 | `MOCK` | None — no real funds | Direct | Development and tests only |
-| `MULTISIG` | 2-of-3 Bitcoin P2WSH: buyer and seller keys client-held, arbiter key held by the node | Signing round | Real; testnet by default, micro-value mainnet settlement proven |
-| `LIGHTNING_HODL` | Arkade (Ark) VTXO/Taproot escrow, same key split as `MULTISIG` | Signing round | Real; testnet/mutinynet |
-| `SAFE_GUARD_EVM` | Safe smart account + ERC-4337; buyer and seller keys client-held, KMS-held arbiter co-signer | Signing round | Client-side signing real; needs a live EVM RPC and bundler |
-| `WDK_USDT_EVM` | Server-custodial reference implementation (one operator seed) | Direct | Testnet only — not a production custody model |
+| `MULTISIG` | 2-of-3 Bitcoin P2WSH: buyer and seller keys client-held, arbiter key held by the node | Signing round | Testnet exercised; historical micro-value mainnet rehearsal; not authorized for production |
+| `LIGHTNING_HODL` | Arkade (Ark) VTXO/Taproot escrow, same key split as `MULTISIG` | Signing round | Testnet/mutinynet; new Day 0 admissions closed (RAIL_CLOSED) |
+| `SAFE_GUARD_EVM` | Safe smart account + ERC-4337; buyer and seller keys client-held, KMS-held arbiter co-signer | Signing round | Candidate; live bundler, key service and funded-account validation pending |
+| `WDK_USDT_EVM` | Server-custodial reference implementation (one operator seed) | Direct | Testnet only; production-ineligible |
 | `LIQUID_COVENANT` | — | — | Reserved; rejected at creation |
 
 <Warning>
   With the client-held-key providers, **any two of the three keys** can move the funds. Buyer and seller can settle together without the node; the node's arbiter key plus one party's signature is how a disputed escrow is paid out after a ruling. Neither party alone — and not the node alone — can move funds.
 </Warning>
 
-If you omit `type` when creating an escrow, the node picks the provider registered for the asset. A node running with mock escrow (the local Docker default) routes every escrow to `MOCK`, whatever type is stored — don't read a successful local run as proof a real provider works.
+The local Docker configuration defaults to MOCK when the type is omitted. An explicit non-MOCK type resolves to its own provider. A successful simulated flow does not establish real settlement eligibility.
 
 ## Before you trade: payout addresses
 

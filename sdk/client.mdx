@@ -46,7 +46,7 @@ Several modules have a protocol name and a friendly alias. Both point to the sam
 | `arbitration` | — | Permissionless arbiter registration (market arbitration) |
 | `paymentAccounts` | — | Payment-account trust ramp |
 | `proof` | — | Claims, proofs, verification, evidence, bundles |
-| `agents` | — | On-device AI: intent drafts and risk assessment (additive) |
+| `agents` | — | Local-runtime AI: intent drafts and risk assessment (additive) |
 | `peers` | — | HyperDHT P2P node |
 | `capabilities` | — | Capability grants |
 
@@ -222,7 +222,7 @@ await client.paymentAccounts.register(accountHash, 'PIX');
 | Method | Returns |
 | --- | --- |
 | `get(participantId)` | `{ participantId, total, tradeScore, volumeScore, settlementScore, disputeRate, totalTrades, cumulativeFeesObserved }` — the three component scores are always `0` today; use `total` |
-| `getScoreByPeerId(peerId)` | Same shape, by P2P identity |
+| `getScoreByPeerId(peerId)` | Same node-local score, by linked transport identifier |
 | `leaderboard({ limit?, offset? }?)` | `{ items, total, hasMore, nextOffset }` |
 | `rate({ tradeId, ratedId, score, comment? })` | Informational — doesn't change the score (session) |
 | `vouchFor(voucheeId)` | `Vouch` (session) |
@@ -246,7 +246,7 @@ await client.paymentAccounts.register(accountHash, 'PIX');
 
 ## `agents` (additive)
 
-Each call is one on-device model inference; review the output before using it.
+Each inference call runs in the configured local runtime; review the output before using it.
 
 | Method | Returns |
 | --- | --- |
