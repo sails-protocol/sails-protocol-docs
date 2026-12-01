@@ -4,7 +4,7 @@ sidebarTitle: "Proof"
 description: "REST endpoints for asserting cryptographic claims, submitting payment evidence, verifying proofs, and retrieving full evidence bundles for a trade."
 ---
 
-The OpenProof API lets you create a tamper-evident chain of claim → evidence → verification for any off-chain event — particularly useful for proving that a fiat payment was sent and received. Every proof bundle is hash-chained and can be optionally anchored to the Bitcoin blockchain via OpenTimestamps, giving you non-repudiable evidence that can be presented in a dispute or used for independent verification.
+OpenProof records claims, evidence and verification verdicts. A receipt or hash does not independently establish that a fiat payment occurred, reached its intended recipient or is irreversible. Trade evidence bundles include a hash-chained event timeline; evidence references can be submitted for timestamp anchoring. These mechanisms support integrity checks and dispute review, not automatic proof of external facts.
 
 ---
 
@@ -31,7 +31,7 @@ Assert a claim — the first step in the proof chain. A claim states what you ar
 </ParamField>
 
 <ParamField body="assertion" type="object" required>
-  The substance of your claim — any JSON-serialisable value describing what you are asserting (e.g. `{ "amount": 4500, "currency": "BRL", "recipient": "abc123" }`). This field is intentionally open-ended; the protocol never enforces a specific shape.
+  The substance of your claim — any JSON-serialisable value describing what you are asserting (e.g. `{ "amount": "4500.00", "currency": "BRL", "recipient": "abc123" }`). This field is intentionally open-ended; the protocol never enforces a specific shape.
 </ParamField>
 
 ### Example Request
@@ -40,22 +40,13 @@ Assert a claim — the first step in the proof chain. A claim states what you ar
 {
   "tradeId": "trade_abc123",
   "claimType": "payment_sent",
-  "assertion": { "amount": 4500, "currency": "BRL", "recipient": "abc123" }
+  "assertion": { "amount": "4500.00", "currency": "BRL", "recipient": "abc123" }
 }
 ```
 
-### Example Response
+### Response
 
-```json
-{
-  "claimId": "claim_001",
-  "claimedBy": "part_abc123",
-  "claimType": "payment_sent",
-  "assertion": { "amount": 4500, "currency": "BRL", "recipient": "abc123" },
-  "tradeId": "trade_abc123",
-  "createdAt": "2025-01-15T10:00:00Z"
-}
-```
+HTTP 201 returns `{ success: true, data: claim }`. The claim record has its own `id`; it is not a proof. The current SDK and React hook still declare a `Proof` return type for `assertClaim()`. This known type discrepancy does not change the server contract.
 
 ---
 
@@ -151,7 +142,7 @@ Submit a verification verdict for a proof. This records whether you — as a tra
 
 ## POST /v1/proof/proofs/:id/evidence
 
-Attach a media file to an existing proof as a signed `EvidenceReference`. The media bytes are stored through the node's evidence storage provider (the local filesystem by default, or S3-compatible object storage in production) and never inline in the protocol record. OpenProof stores only a signed, hashed reference pointer. Your signature over the media's SHA-256 digest proves you submitted this file — no one can attach evidence on your behalf.
+Attach a media file to an existing proof as a signed `EvidenceReference`. The media bytes are stored through the node's evidence storage provider (the local filesystem by default, or S3-compatible object storage in production) and never inline in the protocol record. OpenProof stores only a signed, hashed reference pointer. The node checks the signature over the media digest against the authenticated participant's registered key. This attributes the submission to that key; it does not establish the authenticity of the depicted event.
 
 ### Path Parameters
 
@@ -196,7 +187,7 @@ Attach a media file to an existing proof as a signed `EvidenceReference`. The me
 ```
 
 <Note>
-  A self-declared timestamp on an `EvidenceReference` proves only that you submitted the file — it does not prove the file existed at that time. To establish non-repudiable provenance, anchor the reference to the Bitcoin blockchain via `POST /v1/proof/evidence/:id/anchor` after submission.
+  A self-declared timestamp does not independently establish when the file existed. A confirmed timestamp anchor can establish existence of a matching digest by a bounded time, not the truth of the file's contents.
 </Note>
 
 ---
@@ -254,17 +245,17 @@ Retrieve the complete evidence bundle for an entire trade — every claim, proof
   The ID of the trade whose full evidence bundle you want to retrieve.
 </ParamField>
 
-The response includes a `timeline` array with hash-chained entries (`entryHash` / `prevHash` per entry), which allows any third party to verify the integrity of the event sequence using `Timeline.verifyChain()`.
+The response includes a `timeline` array with hash-chained entries (`entryHash` / `prevHash` per entry), which supports sequence integrity checks. The node's Core `getTimeline()` exposes `verifyChain()` for checking the stored sequence. This is not a public SDK method or an unrestricted evidence endpoint.
 
 <Note>
-  The `timeline` entries are hash-chained at write time — the chain is computed when each event is first persisted, not derived on read. This means the chain integrity is always verifiable, even if individual entries are reviewed in isolation.
+  The `timeline` entries are hash-chained at write time — the chain is computed when each event is first persisted, not derived on read. Verification requires the relevant ordered entries and their hashes. A single entry cannot establish completeness; a valid chain alone cannot rule out truncation or replacement without an independently trusted checkpoint.
 </Note>
 
 ---
 
 ## POST /v1/proof/evidence/:id/anchor
 
-Anchor an evidence reference to the Bitcoin blockchain via OpenTimestamps. This makes a genuine network call to a live OpenTimestamps calendar server and incurs a real (though typically minimal) cost.
+Request timestamp anchoring for an evidence reference through the configured timestamp provider. Submission is distinct from confirmed anchoring; verify the returned proof and its confirmation status before relying on it.
 
 ### Path Parameters
 
@@ -275,5 +266,5 @@ Anchor an evidence reference to the Bitcoin blockchain via OpenTimestamps. This 
 Anchoring is not performed automatically on every evidence submission — you (or a Policy Engine hook) decide when non-repudiation matters enough to warrant it. The resulting `AnchorProof` is persisted and included in future evidence bundle responses.
 
 <Tip>
-  Submit a `payment_sent` claim and its evidence as soon as you pay. If the trade ends in a dispute, you can reference stored evidence from the dispute (`evidenceReferenceId`), and a complete, anchored bundle gives the arbiter verifiable facts to rule on.
+  Submit a `payment_sent` claim and its evidence as soon as you pay. If the trade ends in a dispute, you can reference stored evidence from the dispute (`evidenceReferenceId`), and the bundle can help the arbiter assess evidence. A matching hash or timestamp is not a substitute for independently checking payment receipt.
 </Tip>
