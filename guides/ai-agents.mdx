@@ -4,7 +4,7 @@ sidebarTitle: "AI Agents"
 description: "Use local-runtime QVAC to draft intents and offers, assess risk and review bounded proposals. Human approval is required before trade admission."
 ---
 
-Sails integrates QVAC — Tether's local AI runtime — for AI-assisted trading. Inference runs on the Sails node with a small local model (Llama 3.2 1B, llama.cpp); no cloud AI provider is involved.
+Sails integrates QVAC — Tether's local AI runtime — for AI-assisted trading. Inference uses the configured node-local provider. This is not necessarily the participant's own device; verify model and runtime availability.
 
 ## What the AI does — and doesn't
 
@@ -17,6 +17,26 @@ Sails integrates QVAC — Tether's local AI runtime — for AI-assisted trading.
 | Propose an advisory dispute ruling | Only when the node enables it — never executes on its own (see [Disputes](/guides/disputes)) |
 
 Inference produces drafts or advice. The RFC-023 proposal flow supports bounded matching and a single-shot counterproposal. Human approval is required before trade creation. Neither proposal method authorizes settlement.
+
+## Human approval boundary
+
+```mermaid
+flowchart TD
+    A[Participant goal] --> B[Node-local inference]
+    B --> C[Draft intent or offer]
+    C --> D[Review terms and risk]
+    D --> E{Participant approves?}
+    E -->|No| F[Revise or stop]
+    E -->|Yes| G[Record intent or publish offer]
+    G --> H[For trade intent: bounded matching]
+    H --> I[Review proposal and complete terms]
+    I --> J{Explicit approval to open trade?}
+    J -->|No| F
+    J -->|Yes| K[Request trade admission]
+    K --> L[Separate settlement authorization]
+```
+
+This diagram shows the integration's human approval checkpoints, not a claim that model output can grant authority. Admission, capability checks and settlement restrictions remain independent.
 
 ## Draft a trade intent
 
