@@ -22,6 +22,26 @@ When a trade goes wrong — the buyer says they paid but the seller won't releas
   Arbitration needs arbiters. With the default (trusted) arbitration mode, the node assigns arbiters from its configured `TRUSTED_ARBITRATORS` list — a fresh local node has none, so disputes can't be resolved until one is configured. Verify arbiter availability and the selected rail's recovery requirements in your validation environment; this guide does not establish production readiness.
 </Note>
 
+## Decision and execution are separate
+
+```mermaid
+flowchart TD
+    A[Dispute opened] --> B[Evidence review]
+    B --> C{Advisory AI enabled?}
+    C -->|Yes| D[Optional proposal]
+    C -->|No| E[Assigned arbiter review]
+    D -->|Contest or deadline| E
+    E --> F[Signed ruling]
+    F --> G{Authority verified?}
+    G -->|No| H[Reject ruling]
+    G -->|Yes| I[Provider-specific execution]
+    I --> J{Required execution conditions met?}
+    J -->|No| K[Pending or failed execution]
+    J -->|Yes| L[Check resulting escrow and provider outcome]
+```
+
+This conceptual flow separates authority from fund movement. It does not imply every rail supports each disposition or that recovery is guaranteed. Appeal eligibility and recovery are subject to their own rules.
+
 ## Open a dispute
 
 ```typescript
