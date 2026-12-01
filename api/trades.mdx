@@ -32,7 +32,7 @@ Once you've found an offer through [Liquidity](/api/liquidity), the OpenP2P modu
 </ParamField>
 
 <ParamField body="idempotencyKey" type="string">
-  Optional (up to 200 characters). Retrying with the same key returns the same trade instead of opening a second one.
+  Optional (up to 200 characters). Generate one key per logical trade-creation attempt and reuse it only with the same request. A known completed replay returns the original trade; conflicting payloads or an unknown prior outcome are rejected. Reconcile before attempting a new trade.
 </ParamField>
 
 Returns `201` with the new trade. You become the counterparty to the offer's owner.
@@ -73,7 +73,7 @@ curl -X POST http://localhost:3000/v1/openp2p/trades \
 Returns the trades where you are buyer or seller.
 
 <ParamField query="limit" type="integer">
-  1–100.
+  Accepted range 1–100; the service clamps the effective page size to 50, with a default of 10.
 </ParamField>
 
 <ParamField query="offset" type="integer">
@@ -106,10 +106,10 @@ Returns the trade created from an intent (see [Intents](/concepts/intents)). Buy
   `ACTIVE` or `CANCELLED`.
 </ParamField>
 
-Only a party to the trade can change its status.
+Only a trade party can request a permitted manual transition. Once the escrow governs the economic outcome, manual status changes are refused. Completion is derived from settlement, not a client-selected status.
 
 <Note>
-  A trade cancelled by agreement is always a **neutral** reputation outcome — it never lowers either party's score. If your counterparty stops cooperating after funds are locked, open a dispute through [Settlement](/api/settlement) instead.
+  A permitted pre-lock cancellation is distinct from a settlement outcome; do not infer a refund, mutual consent or a completed trade from the status alone. If your counterparty stops cooperating after funds are locked, open a dispute through [Settlement](/api/settlement) instead.
 </Note>
 
 ---
@@ -119,7 +119,7 @@ Only a party to the trade can change its status.
 **`POST /v1/openp2p/trades/:id/reconcile`**
 
 <ParamField body="sinceMessageCreatedAt" type="string">
-  ISO timestamp of the last message you have. Omit it to get messages from the beginning.
+  ISO timestamp of the last message you have. Omit it to request the first bounded batch. For full history, use the paginated messages endpoint; a single reconcile response is not proof of completeness.
 </ParamField>
 
 <ResponseField name="currentTradeStatus" type="string">
@@ -148,7 +148,7 @@ Only a party to the trade can change its status.
   Number of messages to skip.
 </ParamField>
 
-Only a party to the trade can read its messages.
+Only a party to the trade can read its messages. The default page size is 50 and the default offset is 0. The response data is `{ items, total, hasMore, nextOffset }`, ordered by creation time.
 
 <Note>
   Chat messages are relayed and stored by the node. They aren't end-to-end encrypted between the two parties, so don't share secrets you wouldn't store with the node operator.
@@ -164,4 +164,6 @@ Only a party to the trade can read its messages.
 | `AUTH_ERROR` | 401 | Missing or expired session |
 | `FORBIDDEN` | 403 | You're not a party to this trade |
 | `NOT_FOUND` | 404 | The trade, offer, or intent doesn't exist |
+| `RAIL_CLOSED` | 409 | New trade admission is refused for a closed Day 0 rail |
+| `IDEMPOTENCY_OUTCOME_UNKNOWN` | 409 | Earlier creation outcome is not established; reconcile before retrying |
 | `RATE_LIMIT_EXCEEDED` | 429 | Too many requests |
