@@ -4,7 +4,7 @@ sidebarTitle: "Installation"
 description: "Install @satsails/p2p-trading-sdk via npm, yarn, or pnpm. Set up the integration starter for a full Next.js boilerplate with React hooks and UI components."
 ---
 
-The Sails Protocol SDK is distributed as two packages: `@satsails/p2p-trading-sdk` (the core TypeScript SDK) and `@satsails/sdk-react` (React hooks and UI components). Both are available on npm and work in Node.js 20+ and modern browser environments.
+The Sails SDK family includes `@satsails/p2p-trading-sdk` (TypeScript SDK), `@satsails/sdk-react` (React bindings) and `@satsails/p2p-schemas` (shared contracts). Check each package's registry entry and runtime requirements before installation. The reference server build uses Node.js 24.
 
 ## Install the Core SDK
 
@@ -129,5 +129,5 @@ The SDK ships with complete TypeScript types generated from the source. No `@typ
 ## Versioning
 
 <Note>
-  The current release line is `0.2.0` for `@satsails/p2p-trading-sdk`, `@satsails/sdk-react`, and `@satsails/p2p-schemas`. It follows a pre-v1 compatibility contract: documented methods don't change incompatibly before v1.0. New optional parameters and new methods may be added — those are additive and won't break existing code. A few methods are marked deprecated (for example `identity.createWithPublicKey()`); they keep working where the node allows it, and their replacements are listed in the [SailsClient reference](/sdk/client).
+  Package versions are independent. A version in source does not establish npm publication or release completion. It follows a pre-v1 compatibility contract: documented methods don't change incompatibly before v1.0. New optional parameters and new methods may be added — those are additive and won't break existing code. A few methods are marked deprecated (for example `identity.createWithPublicKey()`); they keep working where the node allows it, and their replacements are listed in the [SailsClient reference](/sdk/client).
 </Note>

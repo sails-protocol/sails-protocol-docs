@@ -13,7 +13,7 @@ CREATED → FUNDS_LOCKED → PAYMENT_PENDING → COMPLETED
                │                │
                │                └→ DISPUTED → COMPLETED | REFUNDED | SPLIT   (by the arbiter's ruling)
                ├→ REFUNDED
-               └→ EXPIRED   (client-held-key providers: timelock passed before payment)
+               └→ EXPIRED   (applicable escrow deadline passed)
 ```
 
 | State | Meaning |
