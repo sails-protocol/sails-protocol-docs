@@ -4,7 +4,7 @@ sidebarTitle: "Agents"
 description: "Use QVAC local-runtime inference endpoints to draft trade and offer intents and assess risk. Review outputs before taking any economic action."
 ---
 
-OpenAgents exposes QVAC — Tether's local AI runtime — for trade assistance. Inference runs on the Sails node itself with a quantized Llama 3.2 1B model (llama.cpp); no cloud AI service is involved. Each endpoint is a single model call: it drafts a structured intent or assesses one, once. None of them negotiate with a counterparty or keep state between calls.
+OpenAgents exposes QVAC — Tether's local AI runtime — for trade assistance. These endpoints use the configured node-local QVAC inference provider. This does not establish inference on the participant's own device; verify runtime configuration and model availability. Each endpoint is a single model call: it drafts a structured intent or assesses one, once. None of them negotiate with a counterparty or keep state between calls.
 
 <Note>
   All three endpoints require a session and share a stricter rate limit, because each call runs real model inference. They never persist anything or act on your behalf — always review the output before using it.
@@ -41,7 +41,7 @@ OpenAgents exposes QVAC — Tether's local AI runtime — for trade assistance. 
 }
 ```
 
-Fields the model can't infer from your goal may be missing. After reviewing the values, you can use them as the payload of a `TradeIntent` in `POST /v1/intents` (see [Intents](/concepts/intents)).
+Fields the model can't infer from your goal may be missing. After reviewing the values and obtaining the participant's approval, you can use them as the payload of a `TradeIntent` in `POST /v1/intents` (see [Intents](/concepts/intents)).
 
 ---
 
@@ -67,7 +67,7 @@ Fields the model can't infer from your goal may be missing. After reviewing the 
 }
 ```
 
-Review the draft and add your price before publishing it with `POST /v1/liquidity/offers`.
+Review the draft, add the price, check the rail and obtain explicit participant approval before publishing it with `POST /v1/liquidity/offers`.
 
 ---
 
@@ -122,5 +122,5 @@ The assessment is based only on the intent you send — it doesn't look up a cou
 </ResponseField>
 
 <Warning>
-  The assessment is advisory output from a small local model. It can be wrong — treat it as one input to your decision, never as a guarantee.
+  The assessment is advisory output from the configured local inference provider. It can be wrong — treat it as one input to your decision, never as a guarantee.
 </Warning>
