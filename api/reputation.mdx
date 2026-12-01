@@ -4,7 +4,7 @@ sidebarTitle: "Reputation"
 description: "REST endpoints for reading participant trust scores, browsing the leaderboard, rating trade counterparties, and vouching for new participants."
 ---
 
-OpenReputation exposes each participant's trust score and trade history counters, a leaderboard, post-trade ratings, and peer vouching. The score is driven by settlement outcomes recorded by the protocol — ratings submitted through `POST /v1/reputation/rate` are informational and never change it.
+OpenReputation exposes each participant's trust score and trade history counters, a leaderboard, post-trade ratings, and peer vouching. The node-local score reflects recorded settlement outcomes and the disclosed penalty for burned vouches. Ratings submitted through `POST /v1/reputation/rate` are informational and do not change the score.
 
 | Method | Path | Auth | Description |
 | --- | --- | --- | --- |
@@ -37,7 +37,7 @@ OpenReputation exposes each participant's trust score and trade history counters
 ```
 
 <ResponseField name="total" type="number">
-  The participant's reputation score, updated from settlement outcomes.
+  The participant's node-local reputation score, updated from recorded settlement outcomes and applicable vouch penalties. Do not assume a normalized 0–100 scale.
 </ResponseField>
 
 <ResponseField name="tradeScore / volumeScore / settlementScore" type="number">
@@ -119,7 +119,7 @@ Resolves a linked Pears transport identifier to a participant recorded by this n
 </ParamField>
 
 <Note>
-  Ratings are informational. They don't change the score returned by `GET /v1/reputation/:participantId`, so a counterparty can't lower your score with a punitive rating. A trade cancelled by agreement is always a neutral outcome.
+  Ratings are informational. They don't change the score returned by `GET /v1/reputation/:participantId`, so a counterparty can't lower your score with a punitive rating. A permitted cancellation is not itself a settlement outcome.
 </Note>
 
 ---
@@ -132,7 +132,7 @@ Resolves a linked Pears transport identifier to a participant recorded by this n
   The participant you're vouching for.
 </ParamField>
 
-A vouch is a protocol-level attestation backed by your own standing — not an identity check. When the vouchee registers their first payment account, it starts pre-attested by your vouch. If that account is later abused, your own reputation is penalized.
+A vouch is a protocol-level attestation backed by your own standing — not an identity check. When the vouchee registers their first payment account, it starts pre-attested by your vouch. If the vouchee loses a qualifying dispute while the vouch is active, the vouch can be burned and your own reputation penalized.
 
 <Warning>
   To vouch you need at least 3 completed trades and a positive reputation. You can vouch for a given participant only once — a repeat vouch or an ineligible caller returns `400`.
