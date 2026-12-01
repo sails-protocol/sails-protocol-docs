@@ -4,7 +4,7 @@ sidebarTitle: "Authentication"
 description: "Register an Ed25519 key with proof of possession, sign a challenge, and use the session token. Plus single-use tickets for WebSocket connections."
 ---
 
-Sails Protocol authenticates participants with Ed25519 signatures. You register a public key (proving you hold its private key), sign a server-issued challenge, and receive a session token — no passwords or API keys. Your private key never leaves your device.
+Sails Protocol authenticates participants with Ed25519 signatures. You register a public key (proving you hold its private key), sign a server-issued challenge, and receive a session token — no passwords or API keys. The protocol does not require submitting your private key to the node. Your wallet or key-management implementation determines where it is held.
 
 ## Step-by-step authentication
 
@@ -128,12 +128,12 @@ To persist or restore a session:
 
 ```typescript
 const token = client.getSessionToken();
-client.setSessionToken(token); // e.g. on a new client instance
+client.setSessionToken(token); // restore only from appropriate secure storage
 ```
 
 ## WebSocket tickets
 
-Browsers can't set an `Authorization` header on a WebSocket upgrade, so WebSocket channels authenticate with a ticket instead of the session token:
+Browser WebSocket APIs cannot set a custom `Authorization` header on an upgrade, so WebSocket channels authenticate with a ticket instead of the session token:
 
 ```bash
 POST /v1/identity/ws-ticket
@@ -156,5 +156,5 @@ Open the socket with `?ticket=<ticket>` within `expiresIn` seconds. Each ticket 
 | `RATE_LIMIT_EXCEEDED` | 429 | Too many registration or authentication attempts |
 
 <Warning>
-  Never send your private key anywhere. The node only ever sees your public key and signatures over one-time challenges.
+  Never send your private key anywhere. Never put private keys, session tokens or WebSocket tickets in logs. Use HTTPS/WSS outside isolated local development.
 </Warning>
