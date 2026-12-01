@@ -61,7 +61,7 @@ See [Architecture](/architecture) for how they fit together.
 
 - **Custody is rail-specific.** Bitcoin MULTISIG uses client-held buyer and seller keys with a node-held arbiter key. WDK_USDT_EVM is a server-custodial reference implementation, ineligible for production. Other providers have separate maturity and eligibility requirements. Fiat settlement remains external to the protocol.
 - **Open specification.** Any wallet or fintech can implement the Sails spec in any language. The TypeScript reference implementation and the SDK are one implementation, not the specification itself.
-- **Identity you own.** A participant is an Ed25519 keypair, not a platform account. You register the same key on any node you use.
+- **Participant-controlled identity.** Economic identity is represented by an Ed25519 public key. Node registration, recovery and reputation portability are separate concerns.
 - **Verifiable decisions.** Dispute rulings execute only with the assigned arbiter's signature; AI output is advisory and never moves funds.
 
 <Note>

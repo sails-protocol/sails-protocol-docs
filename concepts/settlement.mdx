@@ -1,7 +1,7 @@
 ---
-title: "Non-Custodial Settlement and Escrow in Sails Protocol"
+title: "Settlement providers and custody"
 sidebarTitle: "Settlement"
-description: "How Sails settles trades through pluggable escrow providers — five available (MOCK, MULTISIG, LIGHTNING_HODL, WDK_USDT_EVM, SAFE_GUARD_EVM) plus one reserved (LIQUID_COVENANT) — and what each means for custody."
+description: "Understand settlement provider custody models, signing flows, current eligibility restrictions and recovery limitations in Sails Protocol."
 ---
 
 Settlement is where a trade's value actually moves. Sails does it through pluggable **settlement providers**: the escrow type decides how funds are locked, who holds which keys, and what it takes to release them. Pick the provider that matches your asset, network, and trust requirements — each escrow discloses its own `custodyModel`.

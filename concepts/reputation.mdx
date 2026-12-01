@@ -10,20 +10,10 @@ Your reputation in Sails Protocol is tied to your Ed25519 identity — not to an
 
 Your overall `ReputationScore` is a composite number from 0 to 100, computed exclusively from real settlement outcomes. Peer star ratings are recorded for display purposes only — they never influence the computed score.
 
-<Accordion title="tradeScore — trade completion rate">
-  Measures how reliably you follow through on trades you start. Each completed settlement contributes positively; each abandoned or failed trade contributes negatively. A mutually-agreed cancellation always classifies as `NEUTRAL` — it can never lower your score.
-</Accordion>
-
-<Accordion title="volumeScore — cumulative trading volume">
-  Reflects the total value of trades you have settled. Higher volume signals that you are an active, experienced participant rather than a first-time user. Volume is tracked in aggregate — individual trade amounts are not surfaced to other participants.
-</Accordion>
-
-<Accordion title="settlementScore — escrow resolution quality">
-  Measures how cleanly your escrows resolve. A settlement that completes on the happy path (no dispute, no delay) scores higher than one that requires intervention or takes an extended time to release.
-</Accordion>
+`tradeScore`, `volumeScore` and `settlementScore` are reserved response fields and currently return zero. Use `total` for the computed reputation score.
 
 <Accordion title="disputeRate — percentage of disputed trades">
-  The fraction of your trades that escalated to the Dispute primitive. Lower is better. A high dispute rate is the single strongest signal that other participants will see when deciding whether to trade with you.
+  The fraction of your trades that escalated to the Dispute primitive. Lower is better. Use this counter alongside the overall score and trade count; it is not a standalone trust guarantee.
 </Accordion>
 
 <Note>

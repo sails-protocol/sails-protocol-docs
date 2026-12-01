@@ -1,7 +1,7 @@
 ---
-title: "OpenAgents API: AI Intent Generation and Risk Assessment"
+title: "OpenAgents API: intent drafts and risk assessment"
 sidebarTitle: "Agents"
-description: "REST endpoints that use QVAC on-device AI to draft trade and offer intents from plain language and to assess an intent's risk before you act on it."
+description: "Use QVAC local-runtime inference endpoints to draft trade and offer intents and assess risk. Review outputs before taking any economic action."
 ---
 
 OpenAgents exposes QVAC — Tether's local AI runtime — for trade assistance. Inference runs on the Sails node itself with a quantized Llama 3.2 1B model (llama.cpp); no cloud AI service is involved. Each endpoint is a single model call: it drafts a structured intent or assesses one, once. None of them negotiate with a counterparty or keep state between calls.

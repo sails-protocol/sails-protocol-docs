@@ -59,7 +59,7 @@ Every frame is JSON with a `type` and a `payload`:
 | `NEW_MESSAGE` | A chat message was sent in a trade you joined. |
 | `TRADE_STATUS_UPDATE` | The trade's status changed. |
 | `ESCROW_STATUS_UPDATE` | The escrow's status changed (for example `FUNDS_LOCKED`, `PAYMENT_PENDING`, `COMPLETED`). |
-| `RISK_WARNING` | On-device AI flagged a message as a possible social-engineering pattern. Detection only — the trade is never blocked or changed. Off unless the node enables it. |
+| `RISK_WARNING` | Local-runtime AI flagged a message as a possible social-engineering pattern. Detection only — the trade is never blocked or changed. Off unless the node enables it. |
 | `USER_ONLINE` | A party joined the trade channel. |
 | `USER_OFFLINE` | A party left the trade channel. |
 | `PONG` | Reply to `PING`. |
