@@ -128,7 +128,8 @@ const history = await client.openp2p.getMessages(trade.id, { limit: 50 });
 
 const channel = client.openp2p.chat(trade.id); // tickets, join, reconnect handled for you
 channel.onMessage((msg) => console.log(msg.content));
-channel.send({ content: 'Payment sent.' });
+// Enable sending only after the socket opens and the trade subscription is ready.
+// The open event alone is not a server acknowledgement of JOIN_TRADE.
 ```
 
 | Method | Returns |
@@ -137,7 +138,7 @@ channel.send({ content: 'Payment sent.' });
 | `getTrades({ limit?, offset? }?)` | Your trades, paginated (session) |
 | `getTrade(tradeId)` / `getTradeByIntent(intentId)` | `Trade` (session, party only) |
 | `updateTradeStatus(tradeId, status)` | `Trade` (session) — `ACTIVE` or `CANCELLED` |
-| `getMessages(tradeId, { limit?, offset? }?)` | Paginated messages (session) |
+| `getMessages(tradeId, { limit?, offset? }?)` | `{ items, total, hasMore, nextOffset }` (session, trade party; default limit 50) |
 | `chat(tradeId, options?)` | `WebSocketChannel` — `onMessage`, `onEvent`, `send`, `leave`, `close`, `onConnectionStateChange` (`'open'`, `'reconnecting'`, `'closed'`) |
 | `reconcileTrade(tradeId, sinceMessageCreatedAt)` | Catch-up after a disconnection: `{ tradeId, currentTradeStatus, currentEscrowStatus, missedMessages }` at runtime (session) |
 
@@ -152,9 +153,10 @@ import { generateEscrowKeypair, signEscrowPsbt } from '@satsails/p2p-trading-sdk
 
 await client.settlement.setPayoutAddress({ asset: 'BTC', address: myBtcAddress }); // before trading
 
-const escrow = await client.settlement.create({ tradeId: trade.id, lockedAmount: '0.001', asset: 'BTC' });
+// Separate testnet MULTISIG illustration; not a complete funding tutorial.
+const escrow = await client.settlement.create({ tradeId: trade.id, lockedAmount: '0.001', asset: 'BTC', type: 'MULTISIG' });
 
-// Client-held keys (MULTISIG / LIGHTNING_HODL / SAFE_GUARD_EVM)
+// Each party submits its own key. Confirm the deposit address and testnet funding before lock.
 const escrowKey = generateEscrowKeypair();
 await client.settlement.submitKey(escrow.id, escrowKey.publicKeyHex);
 
@@ -169,7 +171,7 @@ const { complete } = await client.settlement.submitTransactionSignature(escrow.i
 
 | Method | Returns / notes |
 | --- | --- |
-| `create(input)` | `Escrow` (session). `type` optional — the node picks the provider for the asset. |
+| `create(input)` | `Escrow` (session). `type` optional — local MOCK configuration can select MOCK; otherwise provider selection and eligibility apply. Explicit types do not bypass rail restrictions. |
 | `get(escrowId)` | `Escrow` (session, party or assigned arbiter) |
 | `submitKey(escrowId, pubkeyHex)` | `{ escrow, buyerKeySubmitted, sellerKeySubmitted }` |
 | `lock(escrowId)` / `markPaymentSent(escrowId)` | `Escrow` (seller / buyer) |
@@ -179,7 +181,7 @@ const { complete } = await client.settlement.submitTransactionSignature(escrow.i
 | `getPendingTransaction(escrowId)` | `EscrowPendingTransaction` (session, party or arbiter); throws `SailsNotFoundError` when none |
 | `approveRelease(escrowId)` / `getReleaseApprovals(escrowId)` | Two-person approval (session) |
 | `dispute(escrowId, reason, evidence?)` | `Dispute` (session) |
-| `initiateExpiryRecovery(escrowId)` | `Dispute` — seller recovers an `EXPIRED` escrow |
+| `initiateExpiryRecovery(escrowId)` | `Dispute` — initiates a recovery process for an expired escrow; does not guarantee recovery. |
 | `listDisputes(pagination?)` | Disputes assigned to you as arbiter (session) |
 | `getDispute(disputeId)` | `Dispute` (session, party or arbiter) |
 | `getSemanticRecord(disputeId, appealRound)` | Durable ruling record (session, party) |
@@ -233,7 +235,7 @@ await client.paymentAccounts.register(accountHash, 'PIX');
 
 | Method | Returns |
 | --- | --- |
-| `assertClaim({ claimType, assertion, tradeId? })` | Claim (session) |
+| `assertClaim({ claimType, assertion, tradeId? })` | Server returns Claim; current SDK declares `Proof` (known typing discrepancy; session required). |
 | `submitProof({ claimId, evidence, claimedHash? })` | `Proof` (session) |
 | `issueVerificationNonce(proofId)` | `{ nonce }` (session) |
 | `verifyProof(proofId, { verdict, nonce, reason? })` | `Verification` (session) |
@@ -270,7 +272,7 @@ Each inference call runs in the configured local runtime; review the output befo
 
 | Method | Returns |
 | --- | --- |
-| `ensureCanonicalGrants(participantId)` | Additive. Idempotently self-issues the canonical `trade-coordination` and `settlement` grants. Run it after login. |
+| `ensureCanonicalGrants(participantId)` | Additive. Idempotently self-issues the canonical `trade-coordination` and `settlement` grants. Use only after explicit consent to the scopes; do not automatically recreate revoked grants. |
 | `register({ capabilityName, scope, constraints? })` | `CapabilityGrant` — canonical pairs only |
 | `list(participantId)` | Live grants |
 | `revoke(grantId)` | — |
@@ -291,7 +293,8 @@ const intent = await client.createIntent('TradeIntent', {
 });
 
 const proposal = await client.proposeTrade(intent.id, '0.001');
-if (proposal) await client.openp2p.trade(proposal.offerId, '0.001');
+// Present proposal and complete terms for explicit user approval first.
+// After approval: await client.openp2p.trade(proposal.offerId, '0.001');
 ```
 
 | Method | Returns / notes |
