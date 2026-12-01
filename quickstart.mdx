@@ -101,10 +101,12 @@ This guide runs a complete trade with the Sails P2P Trading SDK against a local 
     const buyerChat = buyer.openp2p.chat(trade.id);
     
     sellerChat.onMessage((msg) => console.log('Seller got:', msg.content));
-    buyerChat.send({ content: 'Sending payment now via PIX.' });
+    buyerChat.onConnectionStateChange((state) => console.log('Buyer connection:', state));
+    // Do not send immediately: ticket retrieval and join are asynchronous.
+    // Use the trade channel interactively once ready; chat is optional for this simulation.
     ```
 
-    Messages are relayed and stored by the node. Close channels when you're done with `close()`.
+    Messages are relayed and stored by the node. The connection `open` signal precedes the join request; no dedicated join acknowledgement is exposed. See [WebSocket](/api/websocket) for readiness and reconciliation. Close both channels when done (`sellerChat.close()` and `buyerChat.close()`).
   </Step>
   <Step title="Lock, pay, release">
     ```typescript
