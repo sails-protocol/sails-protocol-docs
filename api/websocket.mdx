@@ -41,6 +41,31 @@ Browser WebSocket APIs cannot set a custom `Authorization` header. The Sails cha
   Messages are relayed and stored by the node you're connected to (message history is available at `GET /v1/openp2p/chat/:tradeId/messages`). Don't send secrets you wouldn't store with that node operator.
 </Note>
 
+## Connection and reconciliation flow
+
+```mermaid
+sequenceDiagram
+    participant C as SDK client
+    participant N as Sails node
+    C->>N: Request ticket with session
+    N-->>C: Single-use ticket
+    C->>N: Open WebSocket with ticket
+    Note over C: SDK emits open before JOIN_TRADE
+    C->>N: JOIN_TRADE
+    Note over N: Validate trade membership
+    Note over C,N: No dedicated join acknowledgement
+    N-->>C: Room events or error
+    Note over C,N: Connection interrupted
+    C->>N: Request fresh ticket
+    N-->>C: New ticket
+    C->>N: Reconnect and JOIN_TRADE
+    C->>N: Reconcile trade over REST
+    N-->>C: Status and bounded missed messages
+    C->>N: Fetch paginated history if needed
+```
+
+Reconnection restores the transport path, not proof of complete delivery. The application must reconcile durable records and handle errors.
+
 ## Client → server messages
 
 Every frame is JSON with a `type` and a `payload`:
