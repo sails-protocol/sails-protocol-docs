@@ -15,7 +15,7 @@ http://localhost:3000
 ```
 
 <Note>
-  Sails Protocol is self-hosted — there is no shared cloud endpoint. In production, use the URL of the node you run or integrate with.
+  Sails Protocol is self-hosted — there is no shared cloud endpoint. For development and validation, use the URL of your configured node. The reference runtime is not production-homologated.
 </Note>
 
 ## API modules
@@ -30,7 +30,7 @@ Routes follow the convention `/v1/{module}/{resource}`:
 | OpenSettlement | `/v1/settlement` | Escrow lifecycle, signature collection, disputes, arbitration, payout addresses, payment accounts |
 | OpenReputation | `/v1/reputation` | Trust scores, leaderboard, ratings, vouches |
 | OpenProof | `/v1/proof` | Claims, proofs, verification, evidence, trade evidence bundles |
-| OpenAgents | `/v1/agents` | On-device AI: intent generation and risk assessment |
+| OpenAgents | `/v1/agents` | Local-runtime AI: intent generation and risk assessment |
 | Capabilities | `/v1/capabilities` | Capability grants |
 | Peers | `/v1/peers` | P2P transport node (HyperDHT) |
 
@@ -128,7 +128,7 @@ All financial amounts are **decimal strings** (for example `"0.0015"`), never JS
 
 ## Versioning
 
-All routes are prefixed with `/v1/`. The public TypeScript SDK (`@satsails/p2p-trading-sdk`, currently `0.2.0`) follows a pre-v1 compatibility contract: documented methods don't change incompatibly before v1 — only additive changes are made. When a future major API version ships, its routes will be introduced alongside `/v1/` before the older version is retired.
+All routes are prefixed with `/v1/`. The public TypeScript SDK (`@satsails/p2p-trading-sdk`) follows a pre-v1 compatibility contract: documented methods don't change incompatibly before v1 — only additive changes are made. When a future major API version ships, its routes will be introduced alongside `/v1/` before the older version is retired.
 
 <Tip>
   In non-production environments, the node serves an interactive OpenAPI (Swagger) UI at `/docs` for exploring and testing endpoints. It's disabled in production.

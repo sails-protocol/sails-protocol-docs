@@ -1,10 +1,10 @@
 ---
-title: "Cryptographic Identity in Sails Protocol Explained"
+title: "Economic identity and authentication"
 sidebarTitle: "Identity"
-description: "Every Sails participant is a self-sovereign Ed25519 keypair — no username, no email, no platform lock-in. Learn how identity and authentication work."
+description: "Learn how Ed25519 proof of possession, node registration and transport identifiers differ, including the limits of identity recovery and portability."
 ---
 
-Identity in Sails Protocol is built on Ed25519 public-key cryptography. Your identity is your keypair — portable, self-sovereign, and not tied to any centralized service. There is no username, no email address, and no registration form. If you can prove control of a keypair, you are a participant — on any Sails-compatible platform, with no re-registration required.
+Sails authenticates participants through Ed25519 proof of possession. The economic identity is represented by the participant's public key; node-local records and sessions are separate. Reusing a key does not automatically transfer reputation, registration or recovery state between operators.
 
 ## Creating an Identity
 

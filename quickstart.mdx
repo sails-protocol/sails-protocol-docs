@@ -7,7 +7,7 @@ description: "Run a local Sails node, install the Sails P2P Trading SDK, and com
 This guide runs a complete trade with the Sails P2P Trading SDK against a local node: two participants register, one publishes an offer, the other opens a trade, they chat, and the escrow is locked, paid, and released. It uses only the SDK's public API.
 
 <Note>
-  The local Docker setup runs with **mock escrow**: every escrow uses the `MOCK` provider, so no real funds move. That's what makes the whole flow scriptable. Real providers (`MULTISIG`, `LIGHTNING_HODL`, …) need on-chain funding and client-side signing — see [Escrow Lifecycle](/guides/escrow-lifecycle).
+  The local Docker setup defaults to `MOCK` when no escrow type is specified. This tutorial uses simulated settlement and moves no real funds. Explicit non-MOCK types resolve separately and have their own eligibility constraints. See [Settlement](/concepts/settlement).
 </Note>
 
 <Steps>
@@ -138,7 +138,7 @@ This guide runs a complete trade with the Sails P2P Trading SDK against a local 
 
 <CardGroup cols={2}>
   <Card title="Escrow Lifecycle" icon="lock" href="/guides/escrow-lifecycle">
-    Real providers, client-held keys, signing rounds, and what's production-ready.
+    Settlement providers, signing rounds, and current eligibility restrictions.
   </Card>
 
   <Card title="Disputes" icon="scale-balanced" href="/guides/disputes">

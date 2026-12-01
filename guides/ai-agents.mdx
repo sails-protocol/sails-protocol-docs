@@ -1,7 +1,7 @@
 ---
-title: "AI-Assisted P2P Trading with On-Device QVAC Agents"
+title: "AI-assisted P2P trading with QVAC"
 sidebarTitle: "AI Agents"
-description: "Use Sails Protocol's on-device QVAC AI to draft trade and offer intents from plain language, assess risk, find matching offers within your limits, and flag social-engineering patterns in chat."
+description: "Use local-runtime QVAC to draft intents and offers, assess risk and review bounded proposals. Human approval is required before trade admission."
 ---
 
 Sails integrates QVAC — Tether's local AI runtime — for AI-assisted trading. Inference runs on the Sails node with a small local model (Llama 3.2 1B, llama.cpp); no cloud AI provider is involved.
@@ -16,7 +16,7 @@ Sails integrates QVAC — Tether's local AI runtime — for AI-assisted trading.
 | Flag possible social engineering in trade chat | `RISK_WARNING` events, when the node enables it |
 | Propose an advisory dispute ruling | Only when the node enables it — never executes on its own (see [Disputes](/guides/disputes)) |
 
-It does **not** negotiate with your counterparty, hold state between calls, or act on your behalf. Finding a matching offer for an intent (`proposeTrade`) is deterministic matching against your declared limits, not a model call. Every output is a draft or advice you review.
+Inference produces drafts or advice. The RFC-023 proposal flow supports bounded matching and a single-shot counterproposal. Human approval is required before trade creation. Neither proposal method authorizes settlement.
 
 ## Draft a trade intent
 
@@ -34,8 +34,8 @@ const intent = await client.createIntent('TradeIntent', { ...draft, maxPriceUsd:
 const { proposal, counterProposal } = await client.proposeTradeOutcome(intent.id, '0.01');
 
 if (proposal) {
-  // An offer within every limit you declared. Nothing is opened until you approve:
-  await client.openp2p.trade(proposal.offerId, '0.01');
+  // Present this proposal for explicit user approval.
+  // After approval, call client.openp2p.trade(proposal.offerId, '0.01').
 } else if (counterProposal) {
   // Only price missed: suggestedPriceUsd is your own declared bound.
   console.log(counterProposal.reasoning);
