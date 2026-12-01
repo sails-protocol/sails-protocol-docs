@@ -8,7 +8,7 @@ Your reputation in Sails Protocol is tied to your Ed25519 identity — not to an
 
 ## How Scores Are Calculated
 
-Your overall `ReputationScore` is a composite number from 0 to 100, computed exclusively from real settlement outcomes. Peer star ratings are recorded for display purposes only — they never influence the computed score.
+Your overall `ReputationScore` is a node-local numeric score reflecting recorded settlement outcomes and applicable burned-vouch penalties. The current implementation does not establish a normalized 0–100 range. Peer star ratings are recorded for display purposes only — they never influence the computed score.
 
 `tradeScore`, `volumeScore` and `settlementScore` are reserved response fields and currently return zero. Use `total` for the computed reputation score.
 
@@ -17,7 +17,7 @@ Your overall `ReputationScore` is a composite number from 0 to 100, computed exc
 </Accordion>
 
 <Note>
-  The `reputation.rate()` method lets you submit a 1–5 star rating after a trade completes. This rating is stored and displayed to your counterparty as informational feedback, but it does **not** affect the computed `ReputationScore`. Only real settlement outcomes can move the score. This design prevents a bad actor from leaving punitive ratings after cancelling in bad faith.
+  The `reputation.rate()` method lets you submit a 1–5 star rating after a trade completes. This rating is stored and displayed to your counterparty as informational feedback, but it does **not** affect the computed `ReputationScore`. Settlement outcomes and the disclosed burned-vouch penalty can move the score. This separates informational feedback from the computed score; it does not prevent all abuse or guarantee counterparty reliability.
 </Note>
 
 ## Fetching a Reputation Score
@@ -64,10 +64,10 @@ await client.reputation.vouchFor(participantId);
 ```
 
 <Warning>
-  Vouching carries real risk. If the participant you vouch for later abuses their first payment account, your own reputation score is penalized. Only vouch for participants you have traded with directly and trust based on real experience.
+  Vouching carries real risk. If the vouchee loses a qualifying dispute while your vouch is active, the vouch can be burned and your own reputation penalized. Only vouch for participants you have traded with directly and trust based on real experience.
 </Warning>
 
-You can also look up a participant's reputation by their P2P peer ID, which is useful when you have their network identity but not their participant ID:
+You can also look up a participant's reputation by their P2P peer ID, which resolves a linked transport identifier on the queried node; it is not portable economic identity:
 
 ```typescript
 const peerScore = await client.reputation.getScoreByPeerId(peerId);
