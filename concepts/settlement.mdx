@@ -14,19 +14,19 @@ Settlement is where a trade's value actually moves. Sails does it through plugga
   </Card>
 
   <Card title="MULTISIG" icon="bitcoin">
-    **Asset:** BTC. 2-of-3 P2WSH multisig: buyer and seller each hold a key on their own device; the node holds the arbiter key. Any two keys can spend — buyer and seller together, or the arbiter with one party after a dispute ruling.
+    **Asset:** BTC. 2-of-3 P2WSH multisig: buyer and seller each hold a key on their own device; the node holds the arbiter key. Any two keys can spend, subject to the applicable authorization flow. Mainnet configuration is supported, but production use is not authorized.
   </Card>
 
   <Card title="LIGHTNING_HODL" icon="bolt">
-    **Asset:** LN_BTC. Arkade (Ark protocol) VTXO/Taproot escrow — not a classic Lightning hold invoice. Same client-held key split as `MULTISIG`. Testnet/mutinynet today.
+    **Asset:** LN_BTC. Arkade (Ark protocol) VTXO/Taproot escrow — not a classic Lightning hold invoice. Same client-held key split as `MULTISIG`. Closed to new Day 0 admissions in every environment (`RAIL_CLOSED`). Existing escrows retain dispatch, refund and recovery paths.
   </Card>
 
   <Card title="SAFE_GUARD_EVM" icon="shield">
-    **Asset:** EVM stablecoins. Safe smart account with a transaction guard and ERC-4337: buyer and seller keys client-held, a KMS-held arbiter co-signer. Needs a live EVM RPC and bundler on the node.
+    **Asset:** EVM stablecoins. Safe smart account with a transaction guard and ERC-4337: buyer and seller keys client-held, a KMS-held arbiter co-signer. An implementation candidate, not production-homologated. Live bundler, key service and funded-account validation remain pending.
   </Card>
 
   <Card title="WDK_USDT_EVM" icon="coins">
-    **Asset:** USDT_ERC20. Tether WDK integration — a **server-custodial reference implementation**: one operator-held seed controls its escrows. Testnet only; not a production custody model.
+    **Asset:** USDT_ERC20. Tether WDK integration — a **server-custodial reference implementation**: one operator-held seed controls its escrows. Testnet only; ineligible for production.
   </Card>
 
   <Card title="LIQUID_COVENANT" icon="droplet">
@@ -35,7 +35,7 @@ Settlement is where a trade's value actually moves. Sails does it through plugga
 </CardGroup>
 
 <Note>
-  "Client-held keys" means no single party can move funds alone — not the buyer, not the seller, and not the node. It doesn't mean the node holds no key: its arbiter key is what lets a dispute ruling execute.
+  Custody depends on the selected provider. For Bitcoin MULTISIG, a single key cannot spend independently. This does not establish equivalent guarantees or production eligibility for other rails.
 </Note>
 
 ## Lifecycle
@@ -98,6 +98,6 @@ Use `signEscrowArkTx()` for `LIGHTNING_HODL` and `signEscrowSafeUserOp()` for `S
 
 ## Crash recovery
 
-If a node crashes in the middle of a settlement, a reconciliation process finishes the job from durable state — asking the chain or the provider what actually happened — instead of guessing or paying twice.
+Reconciliation uses durable state and provider observations to determine what happened. Recovery guarantees depend on the rail and the available evidence; uncertain outcomes must not be treated as permission to retry a payment.
 
 See the [Escrow Lifecycle guide](/guides/escrow-lifecycle) for the full walkthrough and the [Settlement API](/api/settlement) for every endpoint.

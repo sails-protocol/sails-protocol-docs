@@ -53,11 +53,11 @@ See [Architecture](/architecture) for how they fit together.
 
 ## Principles
 
-- **No central custodian.** Client-held-key providers (`MULTISIG`, `LIGHTNING_HODL`, `SAFE_GUARD_EVM`) need two of three keys to move funds — buyer and seller hold theirs; the node holds an arbiter key used only to execute signed dispute rulings. Fiat never passes through the protocol. The one disclosed exception is `WDK_USDT_EVM`, a server-custodial reference implementation.
+- **Custody is rail-specific.** Bitcoin MULTISIG uses client-held buyer and seller keys with a node-held arbiter key. WDK_USDT_EVM is a server-custodial reference implementation, ineligible for production. Other providers have separate maturity and eligibility requirements. Fiat settlement remains external to the protocol.
 - **Open specification.** Any wallet or fintech can implement the Sails spec in any language. The TypeScript reference implementation and the SDK are one implementation, not the specification itself.
 - **Identity you own.** A participant is an Ed25519 keypair, not a platform account. You register the same key on any node you use.
 - **Verifiable decisions.** Dispute rulings execute only with the assigned arbiter's signature; AI output is advisory and never moves funds.
 
 <Note>
-  The SDK release line is `0.2.0`, under a pre-v1 compatibility contract: documented SDK methods don't change incompatibly before v1.0. Real-value use of each settlement provider is at a different stage — check the provider table in [Escrow Lifecycle](/guides/escrow-lifecycle).
+  The repository is under a pre-v1 SDK compatibility contract. Published package versions and source versions are distinct. The reference runtime is not production-homologated. Check [Settlement](/concepts/settlement) for provider-specific restrictions.
 </Note>

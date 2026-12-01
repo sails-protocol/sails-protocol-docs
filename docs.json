@@ -27,15 +27,33 @@
         "tab": "Documentation",
         "groups": [
           {
-            "group": "Get Started",
+            "group": "Get started",
             "pages": [
               "introduction",
+              "sdk/installation",
               "quickstart",
               "architecture"
             ]
           },
           {
-            "group": "Core Concepts",
+            "group": "Integration guides",
+            "pages": [
+              "guides/wallet-adapter",
+              "guides/p2p-trade",
+              "guides/escrow-lifecycle",
+              "guides/disputes",
+              "guides/ai-agents"
+            ]
+          },
+          {
+            "group": "SDK reference",
+            "pages": [
+              "sdk/client",
+              "sdk/react-hooks"
+            ]
+          },
+          {
+            "group": "Core concepts",
             "pages": [
               "concepts/protocol-primitives",
               "concepts/identity",
@@ -43,29 +61,11 @@
               "concepts/settlement",
               "concepts/reputation"
             ]
-          },
-          {
-            "group": "Guides",
-            "pages": [
-              "guides/p2p-trade",
-              "guides/escrow-lifecycle",
-              "guides/disputes",
-              "guides/ai-agents",
-              "guides/wallet-adapter"
-            ]
-          },
-          {
-            "group": "SDK",
-            "pages": [
-              "sdk/installation",
-              "sdk/client",
-              "sdk/react-hooks"
-            ]
           }
         ]
       },
       {
-        "tab": "API Reference",
+        "tab": "API reference",
         "groups": [
           {
             "group": "Overview",
@@ -89,7 +89,7 @@
             ]
           },
           {
-            "group": "Real-Time",
+            "group": "Real-time",
             "pages": [
               "api/websocket"
             ]
