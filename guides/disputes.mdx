@@ -14,12 +14,12 @@ When a trade goes wrong — the buyer says they paid but the seller won't releas
 
 3. **Automated proposal (optional)** — if the node enables it, local-runtime AI (QVAC) may propose a ruling (`AUTO_PROPOSED`). It's **advisory only**: it never moves funds by itself.
 
-4. **Signed ruling** — the assigned arbiter signs a `RELEASE`, `REFUND`, or `SPLIT` decision with their own key. The node verifies the signature, then settles.
+4. **Signed ruling** — the assigned arbiter signs a `RELEASE`, `REFUND`, or `SPLIT` decision with their own key. The node verifies the signature and coordinates the applicable settlement path; execution can remain pending or fail.
 
 5. **Appeal (market arbitration)** — a party can reopen a resolved dispute for a larger, reputation-weighted panel.
 
 <Note>
-  Arbitration needs arbiters. With the default (trusted) arbitration mode, the node assigns arbiters from its configured `TRUSTED_ARBITRATORS` list — a fresh local node has none, so disputes can't be resolved until one is configured. Check with your node operator before relying on disputes in production.
+  Arbitration needs arbiters. With the default (trusted) arbitration mode, the node assigns arbiters from its configured `TRUSTED_ARBITRATORS` list — a fresh local node has none, so disputes can't be resolved until one is configured. Verify arbiter availability and the selected rail's recovery requirements in your validation environment; this guide does not establish production readiness.
 </Note>
 
 ## Open a dispute
@@ -61,7 +61,7 @@ When QVAC proposes a ruling, the dispute becomes `AUTO_PROPOSED` with an `autoRe
 await client.settlement.contestAutoResolution(dispute.id);
 ```
 
-Only a signed decision by the assigned arbiter ever settles a dispute. Automated proposals are off unless the node enables them.
+An advisory proposal does not supply settlement authority. An applicable signed ruling and the provider-specific execution requirements must be satisfied. Automated proposals are off unless the node enables them.
 
 ## Arbiter ruling
 
@@ -74,13 +74,13 @@ await arbiter.settlement.resolveDisputeWithWallet(dispute.id, 'RELEASE', arbiter
 await arbiter.settlement.resolveDisputeWithWallet(dispute.id, 'SPLIT', arbiterWallet, undefined, undefined, 6000);
 ```
 
-| Ruling | Effect | Escrow ends as |
+| Ruling | Authorized disposition | Expected escrow state after successful execution |
 | --- | --- | --- |
 | `RELEASE` | Pays the buyer's registered payout address | `COMPLETED` |
 | `REFUND` | Pays the seller's registered payout address | `REFUNDED` |
 | `SPLIT` | Divides the funds by `splitBuyerBps` (`MOCK`, `WDK_USDT_EVM`, `MULTISIG`) | `SPLIT` |
 
-A ruling without a valid signature from the assigned arbiter's registered key is rejected with `403`. For client-held-key escrows, the ruling starts a signing round in which the arbiter's key is already applied, so one party's signature completes it.
+A ruling without a valid signature from the assigned arbiter's registered key is rejected with `403`. For client-held-key escrows, the ruling starts a signing round in which the arbiter's key is already applied, so an additional authorized party signature may complete the signing round. Verify execution and provider confirmation separately.
 
 ## Appeal
 
@@ -92,7 +92,7 @@ Appeals exist only when the node runs `ARBITRATION_MODE=market`. They reopen a `
 
 ## Expired escrows
 
-If a client-held-key escrow reaches `EXPIRED` (its timelock passed before the buyer paid), the seller — the only party with funds at stake — recovers them through arbitration:
+For an eligible expired escrow, the seller can initiate a recovery dispute. This is not unilateral on-chain recovery or a guarantee that funds can be recovered:
 
 ```typescript
 const recovery = await seller.settlement.initiateExpiryRecovery(escrow.id);
@@ -106,7 +106,7 @@ const recovery = await seller.settlement.initiateExpiryRecovery(escrow.id);
 | `EVIDENCE_SUBMITTED` | At least one party submitted evidence |
 | `AUTO_PROPOSED` | An automated proposal is waiting; contest window open |
 | `ARBITRATED` | An arbiter reviewed the case |
-| `RESOLVED` | A signed ruling was executed |
+| `RESOLVED` | A ruling has been recorded; independently check escrow execution and provider outcome |
 | `APPEALED` | A resolved dispute was reopened for an appeal panel |
 
 The durable record of a ruling is available to the trade's parties with `settlement.getSemanticRecord(disputeId, appealRound)`.
