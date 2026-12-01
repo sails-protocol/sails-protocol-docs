@@ -72,7 +72,7 @@ The protocol itself is a specification of interfaces, events, and behavior. The 
   </Accordion>
 
   <Accordion title="6. Reputation — why to trust">
-    An outcome-based score tied to the identity; only settlement outcomes move it. Ratings are informational; vouches put the voucher's own score at stake.
+    A node-local score associated with the registered identity. Settlement outcomes and applicable burned-vouch penalties affect it; informational ratings do not.
 
     **API:** `GET /v1/reputation/:participantId`, `POST /v1/reputation/rate`, `POST /v1/reputation/vouch`
   </Accordion>
@@ -90,7 +90,7 @@ The protocol itself is a specification of interfaces, events, and behavior. The 
   </Accordion>
 
   <Accordion title="9. Dispute — how disagreements resolve">
-    An assigned arbiter reviews evidence and issues a ruling signed with their own key; the node verifies it before settling. QVAC may add an advisory proposal that either party can contest; it never executes on its own. Appeals are available under market arbitration.
+    An assigned arbiter reviews evidence and issues a ruling signed with their own key; the node verifies it before coordinating the applicable execution path. A recorded ruling is not proof of completed settlement. QVAC may add an advisory proposal that either party can contest; it never executes on its own. Appeals are available under market arbitration.
 
     **API:** `POST /v1/settlement/escrow/:id/dispute`, `POST /v1/settlement/disputes/:id/resolve`
   </Accordion>
