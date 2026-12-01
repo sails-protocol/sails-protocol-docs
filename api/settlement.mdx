@@ -4,7 +4,7 @@ sidebarTitle: "Settlement"
 description: "REST endpoints for the escrow lifecycle, client-held-key signature collection, disputes with signed rulings, arbitration, payout addresses, and payment accounts."
 ---
 
-OpenSettlement moves the value of a trade. It locks the seller's asset in escrow, coordinates release to the buyer (or refund to the seller), and runs disputes when a trade breaks down. For client-held-key providers (`MULTISIG`, `LIGHTNING_HODL`, `SAFE_GUARD_EVM`), buyer and seller each hold their own key and sign independently — the node coordinates signature collection but can't move funds on its own.
+OpenSettlement moves the value of a trade. It locks the seller's asset in escrow, coordinates release to the buyer (or refund to the seller), and runs disputes when a trade breaks down. Bitcoin MULTISIG uses separate buyer, seller and arbiter keys. Other providers have different signing and custody properties; provider registration does not imply production eligibility. See [Settlement providers](/concepts/settlement).
 
 Every endpoint on this page requires a session unless marked otherwise. Amounts are decimal strings.
 
@@ -16,7 +16,7 @@ CREATED → FUNDS_LOCKED → PAYMENT_PENDING → COMPLETED
                │                └→ DISPUTED → COMPLETED | REFUNDED | SPLIT (by ruling)
                ├→ REFUNDED
                └→ EXPIRED (client-held-key providers: timelock passed before payment;
-                           the seller recovers through arbitration)
+                           recovery may require arbitration and surviving signing authority)
 ```
 
 | Method | Path | Who | Description |
@@ -35,7 +35,7 @@ CREATED → FUNDS_LOCKED → PAYMENT_PENDING → COMPLETED
 | POST | `/v1/settlement/escrow/:id/approve-release` | Buyer or seller | Two-person approval (when enabled) |
 | GET | `/v1/settlement/escrow/:id/release-approvals` | Party or assigned arbiter | Recorded approvals |
 | POST | `/v1/settlement/escrow/:id/dispute` | Party | Open a dispute |
-| POST | `/v1/settlement/escrow/:id/initiate-expiry-recovery` | Seller | Recover an `EXPIRED` escrow through arbitration |
+| POST | `/v1/settlement/escrow/:id/initiate-expiry-recovery` | Seller | Initiate arbitration-based recovery of an `EXPIRED` escrow |
 
 ---
 
@@ -56,7 +56,7 @@ CREATED → FUNDS_LOCKED → PAYMENT_PENDING → COMPLETED
 </ParamField>
 
 <ParamField body="type" type="string">
-  Provider: `MULTISIG`, `LIGHTNING_HODL`, `WDK_USDT_EVM`, `SAFE_GUARD_EVM`, or `MOCK`. If omitted, the node picks the implementation registered for the asset (`MOCK` only when the node runs in mock-escrow mode). `LIQUID_COVENANT` is reserved and not implemented.
+  Provider identifier. New `LIGHTNING_HODL` or `LN_BTC` admissions are closed in every environment (`RAIL_CLOSED`). `MOCK` is development/test only, including when selected by local default configuration. `MULTISIG` is a validation rail, `WDK_USDT_EVM` is a server-custodial testnet reference, and `SAFE_GUARD_EVM` is not deployable end-to-end today. `LIQUID_COVENANT` is reserved and unimplemented. Explicit types do not bypass eligibility checks.
 </ParamField>
 
 <ParamField body="network" type="string">
@@ -64,7 +64,7 @@ CREATED → FUNDS_LOCKED → PAYMENT_PENDING → COMPLETED
 </ParamField>
 
 <ParamField body="timelockHours" type="number">
-  Optional timelock before an unpaid escrow can expire.
+  Optional escrow expiry interval. This does not establish a unilateral on-chain timelock recovery path for Bitcoin Gen-1 MULTISIG.
 </ParamField>
 
 Returns `201` with the escrow.
@@ -115,10 +115,10 @@ Returns `{ escrow, buyerKeySubmitted, sellerKeySubmitted }`. Idempotent per role
 
 **`POST /v1/settlement/escrow/:id/release`** and **`POST /v1/settlement/escrow/:id/refund`**
 
-For `MOCK` and `WDK_USDT_EVM`. Release pays out to the **buyer's registered payout address** for the escrow's asset (see [Payout addresses](#payout-addresses)). A `toAddress` in the body is accepted for compatibility but ignored — the destination always comes from the registered address.
+For the direct-call paths `MOCK` (simulation only) and `WDK_USDT_EVM` (server-custodial testnet reference). Release pays out to the **buyer's registered payout address** for the escrow's asset (see [Payout addresses](#payout-addresses)). A `toAddress` in the body is accepted for compatibility but ignored — the destination always comes from the registered address.
 
 <Warning>
-  `MULTISIG`, `LIGHTNING_HODL`, and `SAFE_GUARD_EVM` reject these routes. Their keys are client-held, so funds only move through the [signing round](#signing-rounds) with the required signatures.
+  `MULTISIG`, `LIGHTNING_HODL`, and `SAFE_GUARD_EVM` reject these routes. Use the applicable [signing round](#signing-rounds) instead. New LIGHTNING_HODL admissions remain closed; Safe end-to-end execution remains unvalidated.
 </Warning>
 
 ---
@@ -151,7 +151,7 @@ Only one round can be in flight per escrow. On a disputed release the arbiter's 
   Your signed copy of the payload: sign with `signEscrowPsbt()` (`MULTISIG`), `signEscrowArkTx()` (`LIGHTNING_HODL`), or `signEscrowSafeUserOp()` (`SAFE_GUARD_EVM`, a `0x`-prefixed 65-byte ECDSA signature — same field name).
 </ParamField>
 
-Returns `{ complete }`. `complete: true` means every required signer has submitted, the transaction was finalized and broadcast, and the escrow moved to `COMPLETED` or `REFUNDED` with a `txReleaseId`. `complete: false` means other signers are still pending. Returns `403` if you aren't a required signer.
+The response includes `complete`, indicating completion of the signature collection/execution flow. Do not treat it as independent evidence of final chain confirmation; read the resulting escrow and verify the provider outcome. `complete: false` indicates an incomplete round. Returns `403` if you aren't a required signer.
 
 ### Read the round
 
@@ -250,7 +250,7 @@ Returns the durable ruling record for a given appeal round. Only the trade's par
 
 **`POST /v1/settlement/escrow/:id/initiate-expiry-recovery`**
 
-If an escrow reached `EXPIRED` before payment, the seller — the only party with funds at stake — opens an arbitration to recover them. Returns the created dispute.
+The seller can initiate the recovery dispute for an eligible expired escrow. The returned dispute is not evidence that funds were recovered. Recovery depends on the applicable provider, authorization and required surviving signatures.
 
 ---
 
@@ -308,4 +308,5 @@ A payment account is a hashed off-chain payment identity (for example a PIX key)
 | `FORBIDDEN` | 403 | Not a party, not the required signer, not the assigned arbiter, or an invalid ruling signature |
 | `NOT_FOUND` | 404 | Escrow, dispute, round, profile, or payout address not found |
 | `ESCROW_ERROR` | 409 | Action from an invalid state, a direct release on a client-held-key provider, a round already in flight, or no registered payout address |
+| `RAIL_CLOSED` | 409 | New admission on a closed rail; no environment flag reopens it |
 | `RATE_LIMIT_EXCEEDED` | 429 | Too many requests (disputes, rulings, and appeals have a stricter limit) |
