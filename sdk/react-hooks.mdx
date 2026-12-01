@@ -4,7 +4,7 @@ sidebarTitle: "React Hooks"
 description: "@satsails/sdk-react provides TanStack Query-powered hooks and ready-made React components for building P2P trading UIs on top of Sails Protocol."
 ---
 
-`@satsails/sdk-react` wraps the Sails Protocol SDK in TanStack Query hooks and ready-to-use React components. It handles caching, background refetching, optimistic updates, and connection state so you can focus on your UI. Install it alongside `@tanstack/react-query` — see [Installation](/sdk/installation) for the package commands.
+`@satsails/sdk-react` wraps the Sails Protocol SDK in TanStack Query hooks and ready-to-use React components. It provides query caching, refetching and mutation helpers. Application code still handles permissions, lifecycle constraints and user confirmation. Install it alongside `@tanstack/react-query` — see [Installation](/sdk/installation) for the package commands.
 
 ## Provider Setup
 
@@ -88,7 +88,7 @@ function TradeList() {
 
 ## `useSailsEscrow`
 
-Fetches an escrow and exposes pre-wired mutations for every lifecycle transition. Each mutation calls the corresponding `client.settlement` method and automatically invalidates the escrow query cache on success, so your UI stays in sync without manual refetching.
+Fetches an escrow and exposes mutations for lock, payment report, direct release, refund and dispute. Each mutation calls the corresponding `client.settlement` method and automatically invalidates the escrow query cache on success, so your UI stays in sync without manual refetching.
 
 ```tsx
 import { useSailsEscrow } from '@satsails/sdk-react';
@@ -125,7 +125,7 @@ The hook exposes the following mutations:
 | `dispute` | `settlement.dispute(escrowId, reason, evidence?)` | Open a dispute — pass `{ reason, evidence? }` to `mutate()` |
 
 <Note>
-  All mutations from `useSailsEscrow` automatically invalidate the escrow query cache, so your UI reflects the updated status immediately after a mutation succeeds — no manual `refetch()` call needed.
+  All five mutations invalidate the escrow query on success. This triggers normal query refresh behavior; it does not guarantee immediate rendering, successful chain confirmation or synchronization with other cached resources. Disable actions until the escrow ID, participant role, provider and current state are known.
 </Note>
 
 ---
@@ -260,7 +260,7 @@ function ReputationPanel({ participantId }: { participantId: string }) {
 
 ## `useSailsCapabilities`
 
-Wraps RFC-013 Capability Registry operations — listing, registering, revoking, and wallet-derived capability grants.
+Wraps Capability Registry operations for listing, registering and revoking self-issued grants. Wallet capability declarations do not authorize protocol actions.
 
 ```tsx
 import { useSailsCapabilities } from '@satsails/sdk-react';
@@ -324,7 +324,7 @@ function ProofPanel({ claimId }: { claimId: string }) {
 | Field | Type | Description |
 |---|---|---|
 | `getEvidenceBundle` | `UseQueryResult<EvidenceBundle>` | Fetches the full evidence bundle for `claimId`. Disabled when `claimId` is `undefined`. |
-| `assertClaim` | mutation | Calls `proof.assertClaim(input)` — requires session |
+| `assertClaim` | mutation | Calls `proof.assertClaim(input)` — requires session; current hook declares `Proof`, but the server returns a Claim record. |
 | `submitProof` | mutation | Calls `proof.submitProof(input)` — requires session |
 | `issueVerificationNonce` | mutation | Calls `proof.issueVerificationNonce(proofId)` — requires session |
 | `verifyProof` | mutation | Calls `proof.verifyProof(proofId, input)` — requires session |
