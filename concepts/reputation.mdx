@@ -4,7 +4,23 @@ sidebarTitle: "Reputation"
 description: "Sails reputation scores are outcome-based and cryptographically tied to your identity rather than a platform account. Learn how scores are calculated."
 ---
 
-Your reputation in Sails Protocol is tied to your Ed25519 identity — not to any platform, account, or email address. Scores are computed from recorded trade outcomes. The current score is node-local; resistance to manipulation and independent portability must be established with scoped evidence. This keypair binding is a real, current property of how scores are stored and computed. Carrying the same reputation across multiple independently-operated Sails deployments has not yet been demonstrated in production — a Sails deployment is currently self-hosted with no shared cloud endpoint (see the [Introduction](/introduction)).
+Your reputation in Sails Protocol is tied to your Ed25519 identity — not to any platform, account, or email address. Scores reflect recorded settlement outcomes and applicable burned-vouch penalties. The current score is node-local; resistance to manipulation and independent portability must be established with scoped evidence. This keypair binding is a real, current property of how scores are stored and computed. Carrying the same reputation across multiple independently-operated Sails deployments has not yet been demonstrated in production — a Sails deployment is currently self-hosted with no shared cloud endpoint (see the [Introduction](/introduction)).
+
+## What affects the node-local score
+
+```mermaid
+flowchart TD
+    A[Recorded settlement outcomes] --> B[Node-local reputation score]
+    C[Qualifying burned vouch] --> B
+    D[Star rating] --> E[Informational feedback]
+    F[Participant record] --> B
+    G[Linked peer identifier] --> F
+    B --> H[Score and trade counters]
+    H --> I[Counterparty assessment]
+    J[Independent checks] --> I
+```
+
+Ratings are separate from the score. A high score alone is not proof of identity, payment reliability or cross-node portability. The current numeric score is not a normalized percentage.
 
 ## How Scores Are Calculated
 
@@ -13,7 +29,7 @@ Your overall `ReputationScore` is a node-local numeric score reflecting recorded
 `tradeScore`, `volumeScore` and `settlementScore` are reserved response fields and currently return zero. Use `total` for the computed reputation score.
 
 <Accordion title="disputeRate — percentage of disputed trades">
-  The fraction of your trades that escalated to the Dispute primitive. Lower is better. Use this counter alongside the overall score and trade count; it is not a standalone trust guarantee.
+  The current API computes disputeCount divided by totalTrades, or zero when totalTrades is zero. Do not interpret it as a bounded percentage of all trade attempts. Use this counter alongside the overall score and trade count; it is not a standalone trust guarantee.
 </Accordion>
 
 <Note>
@@ -46,7 +62,7 @@ await client.reputation.rate({
 
 ## Leaderboard
 
-Fetch the top-ranked participants by score. This is useful for surfacing highly trusted liquidity providers in your UI.
+Fetch the top-ranked participants by score. This ranks recorded participants by score on the queried node; ranking alone is not evidence of trustworthy liquidity provision.
 
 ```typescript
 const result = await client.reputation.leaderboard({ limit: 10 });
