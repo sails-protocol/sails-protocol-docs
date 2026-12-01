@@ -113,9 +113,9 @@ Separate client-held-key validation flows use a signing round instead: `initiate
 await buyer.reputation.rate({ tradeId: trade.id, ratedId: sellerId, score: 5 });
 ```
 
-Ratings are informational; the trust score comes from settlement outcomes.
+Ratings are informational; the node-local score reflects settlement outcomes and applicable burned-vouch penalties.
 
 ## If something goes wrong
 
-- **Before funds are locked:** cancel by agreement with `openp2p.updateTradeStatus(trade.id, 'CANCELLED')` — always a neutral reputation outcome.
+- **Before funds are locked:** request a permitted cancellation with `openp2p.updateTradeStatus(trade.id, 'CANCELLED')`. A cancellation is not itself a settlement outcome or evidence of mutual consent.
 - **After funds are locked:** open a dispute with `settlement.dispute(escrow.id, reason, evidence)`. See [Disputes](/guides/disputes).
