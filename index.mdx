@@ -1,58 +1,57 @@
 ---
-title: "Sails Protocol: Open P2P Financial Marketplace SDK"
+title: "Sails Protocol developer documentation"
 sidebarTitle: "Home"
-description: "Sails Protocol lets wallets, fintechs, and OTC desks add P2P financial trading — identity, offers, trades, escrow, disputes, and reputation — without a central custodian."
+description: "Integrate the Sails P2P Trading SDK, explore protocol concepts, and use the HTTP and WebSocket reference to build interoperable financial marketplaces."
 ---
 
-Sails Protocol is open infrastructure for building interoperable **P2P financial marketplaces**. It standardizes the identity, liquidity discovery, trade coordination, escrow, dispute, and reputation layers that every wallet used to rebuild from scratch. Integrate through the **Sails P2P Trading SDK** and let your users trade directly with each other.
+Sails Protocol is an open **Economic Coordination Protocol**. Its first focus is interoperable P2P financial marketplaces. Keep your wallet stack and integrate coordination through the Sails P2P Trading SDK.
+
+<Note>
+  The reference runtime is not approved for production use. Start with simulated settlement and review provider eligibility before using real assets.
+</Note>
 
 <CardGroup cols={2}>
-  <Card title="Introduction" icon="book" href="/introduction">
-    What Sails is, what you can build, and how custody works.
+  <Card title="Install the SDK" icon="download" href="/sdk/installation">
+    Set up your TypeScript or React integration.
   </Card>
-
-  <Card title="Quickstart" icon="rocket" href="/quickstart">
-    Run a local node and complete a full P2P trade in about 15 minutes.
+  <Card title="Run a local trade" icon="rocket" href="/quickstart">
+    Register participants, publish an offer and exercise simulated settlement.
   </Card>
-
-  <Card title="API Reference" icon="code" href="/api/overview">
-    Every HTTP and WebSocket endpoint of a Sails node.
+  <Card title="Connect your wallet" icon="wallet" href="/guides/wallet-adapter">
+    Explore the wallet adapter and signing boundaries.
   </Card>
-
-  <Card title="SDK" icon="brackets-curly" href="/sdk/installation">
-    Install and use `@satsails/p2p-trading-sdk` and `@satsails/sdk-react`.
+  <Card title="API reference" icon="code" href="/api/overview">
+    Explore HTTP endpoints, authentication and WebSocket events.
   </Card>
 </CardGroup>
 
-## How to integrate
+## Understand the integration
 
-<Steps>
-  <Step title="Install the SDK">
-    Add `@satsails/p2p-trading-sdk` (and `@satsails/sdk-react` for React apps). One `SailsClient` gives you every module.
-  </Step>
-  <Step title="Register an identity">
-    Create an Ed25519 identity — the SDK proves possession of the key and signs in with a challenge. No email or password.
-  </Step>
-  <Step title="Publish or discover offers">
-    Publish an offer (asset, price, payment method) to the node's offer book, or search it for offers from other participants.
-  </Step>
-  <Step title="Trade and settle">
-    Open a trade, agree on details in the trade channel, lock the asset in escrow, and release it once the off-chain payment arrives. If something goes wrong, an arbiter's signed ruling settles the dispute.
-  </Step>
-</Steps>
+```mermaid
+flowchart TD
+    A[Wallet or application] --> B[Sails P2P Trading SDK]
+    B --> C[Reference node]
+    C --> D[Identity and liquidity]
+    C --> E[Trade coordination]
+    E --> F[Rail-specific settlement]
+    C --> G[Evidence and reputation]
+    H[Local AI proposals] --> I[Human approval]
+    I --> E
+```
 
-## What makes Sails different
+The diagram describes component relationships, not production availability. Settlement authorization remains separate from trade admission.
 
-<CardGroup cols={3}>
-  <Card title="No central custodian" icon="shield" href="/concepts/settlement">
-    Client-held-key escrows need two of three keys to move funds — no single party, including the node, can move them alone.
+<CardGroup cols={2}>
+  <Card title="Architecture" icon="sitemap" href="/architecture">
+    Understand protocol modules and the reference runtime.
   </Card>
-
-  <Card title="Many assets and rails" icon="link" href="/guides/escrow-lifecycle">
-    BTC, Lightning, EVM stablecoins, and more behind one settlement interface, with each provider's custody model disclosed.
+  <Card title="Settlement and custody" icon="shield" href="/concepts/settlement">
+    Review custody models, signing and eligibility by provider.
   </Card>
-
-  <Card title="AI-assisted, human-approved" icon="robot" href="/guides/ai-agents">
-    Local AI (QVAC) drafts intents and flags risk. It never signs or moves funds.
+  <Card title="Troubleshooting" icon="circle-question" href="/guides/troubleshooting">
+    Diagnose local integration and lifecycle errors.
+  </Card>
+  <Card title="Canonical specification" icon="book" href="https://github.com/sails-protocol/Sails-Protocol">
+    Read versioned specifications, decisions and evidence.
   </Card>
 </CardGroup>

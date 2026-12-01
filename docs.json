@@ -29,6 +29,7 @@
           {
             "group": "Get started",
             "pages": [
+              "index",
               "introduction",
               "sdk/installation",
               "quickstart",
@@ -42,7 +43,8 @@
               "guides/p2p-trade",
               "guides/escrow-lifecycle",
               "guides/disputes",
-              "guides/ai-agents"
+              "guides/ai-agents",
+              "guides/troubleshooting"
             ]
           },
           {

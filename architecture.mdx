@@ -6,23 +6,19 @@ description: "How a Sails node is put together: the protocol modules and nine pr
 
 A Sails deployment is a **node** — the TypeScript reference implementation — that your application talks to over HTTP and WebSocket, usually through the Sails P2P Trading SDK. The node runs the protocol modules on PostgreSQL and Redis, and plugs in external technology where it adds real value: settlement providers for moving assets, Pears for peer-to-peer transport, and QVAC for local AI.
 
-```text
-            Your application (wallet, exchange, OTC desk)
-                 @satsails/p2p-trading-sdk · @satsails/sdk-react
-                                 │  HTTP /v1/*  ·  WebSocket (ticket auth)
-┌──────────────────────────── Sails node ─────────────────────────────┐
-│ OpenIdentity · OpenLiquidity · OpenP2P · OpenSettlement             │
-│ OpenReputation · OpenProof · OpenAgents · Intent Engine             │
-│ Capability Registry · settlement reconciliation                     │
-│   PostgreSQL (durable state)            Redis (sessions, tickets)   │
-└──────┬──────────────────────┬───────────────────────┬───────────────┘
-       │                      │                       │
- Settlement providers    Pears / HyperDHT         QVAC (local LLM)
- MULTISIG · LIGHTNING_HODL · optional P2P          intents, risk,
- SAFE_GUARD_EVM · WDK_USDT_EVM  discovery/transport  advisory rulings
-       │
- Bitcoin · Ark · EVM chains
+```mermaid
+flowchart TD
+    A[Wallets and applications] --> B[Sails SDK]
+    B --> C[Reference node]
+    C --> D[Protocol modules and policy]
+    D --> E[PostgreSQL durable state]
+    D --> F[Redis sessions and tickets]
+    D --> G[Settlement providers]
+    D --> H[Pears transport]
+    D --> I[QVAC advisory inference]
 ```
+
+Provider existence does not establish production eligibility. See [Settlement](/concepts/settlement).
 
 The protocol itself is a specification of interfaces, events, and behavior. The node is one implementation of it; any implementation that satisfies the contracts is a valid Sails node.
 

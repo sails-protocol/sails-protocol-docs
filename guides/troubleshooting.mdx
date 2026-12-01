@@ -1,0 +1,37 @@
+---
+title: "Troubleshoot a Sails integration"
+sidebarTitle: "Troubleshooting"
+description: "Diagnose common local node, authentication, closed rail and escrow lifecycle errors before retrying an integration request or moving any real funds."
+---
+
+Use this guide to diagnose a local Sails integration. Begin with the [Quickstart](/quickstart) and keep the reference environment separate from real-value execution.
+
+## Check the node
+
+```bash
+curl http://localhost:3000/health/ready
+```
+
+Use the base URL of your configured node. If readiness fails, inspect the local services before sending requests.
+
+## Diagnose request failures
+
+| Symptom | Action |
+| --- | --- |
+| Authentication failure | Follow the [challenge-response flow](/api/authentication) and check the session. |
+| HTTP 409 with `RAIL_CLOSED` | The rail is closed to new admissions. Do not retry to bypass the restriction. |
+| Escrow lifecycle conflict | Read current escrow state and consult [Settlement](/api/settlement) before acting. |
+| HTTP 429 | Respect rate limits and Retry-After where supplied. |
+| Unexpected settlement outcome | Reconcile recorded state and provider observations before attempting another economic action. |
+
+## Avoid unsafe retries
+
+The SDK automatically retries eligible GET failures. POST, PATCH and DELETE are not automatically retried. Check the [SDK reference](/sdk/client) and use idempotency keys where supported.
+
+A successful MOCK flow does not establish real-rail readiness. Consult [provider eligibility](/concepts/settlement) before changing settlement type.
+
+## Report an issue
+
+Include the SDK version, node source commit, endpoint, error code and reproducible steps. Remove private keys, session tokens, payment details and sensitive evidence before sharing logs.
+
+[Report an issue](https://github.com/sails-protocol/Sails-Protocol/issues)
