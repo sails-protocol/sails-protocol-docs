@@ -38,6 +38,27 @@ Settlement is where a trade's value actually moves. Sails does it through plugga
   Custody depends on the selected provider. For Bitcoin MULTISIG, a single key cannot spend independently. This does not establish equivalent guarantees or production eligibility for other rails.
 </Note>
 
+## Provider admission and custody
+
+```mermaid
+flowchart TD
+    A[New escrow request] --> B{Rail and provider eligibility}
+    B --> C[MOCK: simulation only]
+    B --> D[BTC MULTISIG: validation rail]
+    B --> E[WDK USDT: custodial testnet reference]
+    B --> F[LIGHTNING HODL: new admission closed]
+    B --> G[SAFE GUARD: execution candidate]
+    B --> H[LIQUID COVENANT: unimplemented]
+    C --> I[No real funds]
+    D --> J[Required signatures and provider checks]
+    E --> K[Operator-held seed]
+    F --> L[Reject new admission]
+    G --> M[Not deployable end to end]
+    H --> L
+```
+
+This is a capability and eligibility map, not an automatic provider-selection algorithm. None of the real-fund paths shown establishes Day 0 production authorization.
+
 ## Lifecycle
 
 ```text
@@ -64,7 +85,7 @@ CREATED → FUNDS_LOCKED → PAYMENT_PENDING → COMPLETED
 </Steps>
 
 <Accordion title="Dispute branch">
-  Either party can dispute a locked escrow. An arbiter is assigned; the parties submit evidence; the node may add an advisory automated proposal. Only a `RELEASE`, `REFUND`, or `SPLIT` ruling **signed by the assigned arbiter** executes — the escrow then ends `COMPLETED`, `REFUNDED`, or `SPLIT`. See [Disputes](/guides/disputes).
+  Either party can dispute a locked escrow. An arbiter is assigned; the parties submit evidence; the node may add an advisory automated proposal. A `RELEASE`, `REFUND`, or `SPLIT` ruling requires the assigned arbiter's signature and applicable execution conditions. Verify the resulting escrow and provider outcome separately. See [Disputes](/guides/disputes).
 </Accordion>
 
 ## Two release paths
