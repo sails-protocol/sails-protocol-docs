@@ -39,7 +39,7 @@ CREATED → FUNDS_LOCKED → PAYMENT_PENDING → COMPLETED
 | `LIQUID_COVENANT` | — | — | Reserved; rejected at creation |
 
 <Warning>
-  With the client-held-key providers, **any two of the three keys** can move the funds. Buyer and seller can settle together without the node; the node's arbiter key plus one party's signature is how a disputed escrow is paid out after a ruling. Neither party alone — and not the node alone — can move funds.
+  Bitcoin MULTISIG uses a 2-of-3 script with buyer, seller and node-held arbiter keys. A single key cannot spend independently. Cryptographic spending authority is distinct from protocol authorization. Do not assume identical recovery or execution properties for other providers.
 </Warning>
 
 The local Docker configuration defaults to MOCK when the type is omitted. An explicit non-MOCK type resolves to its own provider. A successful simulated flow does not establish real settlement eligibility.
@@ -52,21 +52,25 @@ Every release, refund, and ruling pays the beneficiary's **registered payout add
 await client.settlement.setPayoutAddress({ asset: 'BTC', address: 'bc1q…' });
 ```
 
-## Direct-call providers (MOCK, WDK_USDT_EVM)
+## Simulated direct-call flow (MOCK)
+
+Use this example only in a local test environment. WDK_USDT_EVM is a separate server-custodial testnet reference, not a production alternative.
 
 ```typescript
 // Seller
-const escrow = await client.settlement.create({ tradeId: trade.id, lockedAmount: '10', asset: 'USDT_ERC20' });
+const escrow = await client.settlement.create({ tradeId: trade.id, lockedAmount: '10', asset: 'USDT_ERC20', type: 'MOCK' });
 await client.settlement.lock(escrow.id);
 
-// Buyer, after paying off-chain
+// Buyer, simulating payment (do not send real funds)
 await buyer.settlement.markPaymentSent(escrow.id);
 
-// Seller, after confirming the payment
+// Seller, simulating confirmation
 await client.settlement.release(escrow.id); // pays the buyer's registered address
 ```
 
 ## Client-held keys (MULTISIG)
+
+This is a testnet-oriented signing illustration, not a production integration guide. Use an isolated testnet node and test assets only.
 
 Each party generates an escrow keypair on their own device. It's separate from the identity key and must never leave the device.
 
@@ -102,7 +106,9 @@ const { complete } = await client.settlement.submitTransactionSignature(escrow.i
 
 Refunds follow the same pattern with `initiateRefund()`. Only one round can be in flight per escrow; read it with `getPendingTransaction()`.
 
-## LIGHTNING_HODL
+## LIGHTNING_HODL — existing escrows only
+
+New admissions are closed in every environment (`RAIL_CLOSED`). The following describes the existing-escrow signing interface, not a way to open new escrows.
 
 The flow mirrors `MULTISIG`, but the payload is an Ark transaction bundle and you sign it with the async `signEscrowArkTx()`:
 
@@ -114,7 +120,9 @@ const signed = await signEscrowArkTx(pending.unsignedPsbtBase64, escrowKey.priva
 await client.settlement.submitTransactionSignature(escrow.id, signed);
 ```
 
-## SAFE_GUARD_EVM
+## SAFE_GUARD_EVM — candidate
+
+End-to-end execution against live bundler, key service and funded account remains unvalidated.
 
 Same round, different payload: a JSON bundle containing an ERC-4337 user operation. Sign its `userOpHash` with `signEscrowSafeUserOp()` and submit the resulting `0x`-prefixed signature through the same `submitTransactionSignature()` call. Final broadcast needs the node to have a bundler configured.
 

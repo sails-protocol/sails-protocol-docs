@@ -66,7 +66,7 @@ The protocol itself is a specification of interfaces, events, and behavior. The 
   </Accordion>
 
   <Accordion title="5. Settlement — how value moves">
-    Behind the `SettlementProvider` interface: `MOCK`, `MULTISIG`, `LIGHTNING_HODL`, `SAFE_GUARD_EVM`, and `WDK_USDT_EVM` (`LIQUID_COVENANT` reserved). Client-held-key providers release through signing rounds; a reconciliation process finishes settlements interrupted by a crash from durable state.
+    Behind the `SettlementProvider` interface: `MOCK`, `MULTISIG`, `LIGHTNING_HODL`, `SAFE_GUARD_EVM`, and `WDK_USDT_EVM` (`LIQUID_COVENANT` reserved). Client-held-key providers release through signing rounds; reconciliation uses durable state and provider observations to investigate interrupted settlements. Completion depends on the available evidence and provider.
 
     **API:** `POST /v1/settlement/escrow`, `…/lock`, `…/initiate-release`, `…/submit-transaction-signature`, `…/release`
   </Accordion>
@@ -100,7 +100,7 @@ Two Core components work across the primitives without being primitives themselv
 
 ## Assets
 
-Offers and intents accept these assets: `BTC`, `LN_BTC`, `LIQUID_BTC`, `RSK_BTC`, `USDT_ERC20`, `USDT_TRC20`, `USDT_LIQUID`, `USDT_LIGHTNING`, `SPARK`, and `STACKS`. Settlement support depends on the provider registered for each asset — see [Escrow Lifecycle](/guides/escrow-lifecycle).
+The reference model defines these asset identifiers: `BTC`, `LN_BTC`, `LIQUID_BTC`, `RSK_BTC`, `USDT_ERC20`, `USDT_TRC20`, `USDT_LIQUID`, `USDT_LIGHTNING`, `SPARK`, and `STACKS`. An asset identifier does not establish admission or settlement support. New LN_BTC admissions are closed; eligibility depends on the provider — see [Escrow Lifecycle](/guides/escrow-lifecycle).
 
 <Tip>
   For each primitive's details, see [Core Concepts](/concepts/protocol-primitives). The [API Reference](/api/overview) documents every endpoint.

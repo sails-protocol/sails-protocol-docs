@@ -24,7 +24,7 @@ Inference produces drafts or advice. The RFC-023 proposal flow supports bounded 
 const draft = await client.agents.generateTradeIntent('Buy 0.01 BTC using PIX, max R$ 3,500');
 // { asset: 'BTC', side: 'BUY', maxValue: '3500', minValue: '…', currency: 'BRL', fiatMethod: 'PIX' }
 
-// Review and adjust, then create the intent.
+// Review and adjust the draft with the user before recording the intent.
 const intent = await client.createIntent('TradeIntent', { ...draft, maxPriceUsd: '66000' });
 ```
 
@@ -50,7 +50,9 @@ if (proposal) {
 const draftOffer = await client.agents.generateOfferIntent('Sell up to 1 BTC accepting bank transfer');
 // { asset: 'BTC', side: 'SELL', minAmount: '0.001', maxAmount: '1', paymentMethod: 'BANK_TRANSFER' }
 
-await client.liquidity.publish({ ...draftOffer, priceUsd: '65000' });
+// Review the complete offer, including price, limits and payment method.
+// Publish only after the user explicitly approves the reviewed terms.
+// await client.liquidity.publish({ ...draftOffer, priceUsd: '65000' });
 ```
 
 ## Assess risk
