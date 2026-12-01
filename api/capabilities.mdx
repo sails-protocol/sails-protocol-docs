@@ -4,10 +4,10 @@ sidebarTitle: "Capabilities"
 description: "REST endpoints to register, list, and revoke capability grants — the self-issued, allow-listed consent a participant needs before creating intents or moving escrow funds."
 ---
 
-A capability grant is a participant's recorded consent to a specific class of protocol action — for example creating trade intents or releasing escrow. Grants are self-issued: you grant them to yourself, and they express your own consent, not independent authorization by a third party. Anything outside your granted scope is denied.
+A capability grant is a participant's recorded consent to a specific class of protocol action — for example creating trade intents or releasing escrow. Grants are self-issued: you grant them to yourself, and they express your own consent, not independent authorization by a third party. When enforcement applies, gated actions require the relevant live grant. A grant does not override participant checks, rail eligibility, signing requirements or other authorization rules.
 
 <Note>
-  Production nodes always enforce capabilities. Before you create intents or move escrow funds, make sure your participant holds the canonical grants — the SDK's `capabilities.ensureCanonicalGrants(participantId)` does this idempotently.
+  Production configuration requires capability enforcement; this does not imply production approval. Explain the requested scopes and obtain consent before issuing grants. The SDK helper can issue both canonical grants, so do not invoke it silently or restore revoked grants automatically.
 </Note>
 
 ## Canonical capabilities
@@ -84,14 +84,14 @@ Returns the participant's grants that haven't been revoked. No session required.
 
 **`POST /v1/capabilities/:grantId/revoke`**
 
-Revokes one of your own grants immediately; actions that depend on it are denied from then on. Revocation has a stricter rate limit. To change a grant, revoke it and register a new one.
+Revokes a grant you own. Subsequent gate evaluations must account for revocation and any other applicable live grant; revocation alone does not undo an already executed action. Revocation has a stricter rate limit. To change a grant, revoke it and register a new one.
 
 ---
 
 ## Using the SDK
 
 ```typescript
-// Idempotently self-issue both canonical grants (safe to run on every login).
+// Only after explicit consent to both canonical capability sets:
 await client.capabilities.ensureCanonicalGrants(participantId);
 
 // Or manage grants yourself.
