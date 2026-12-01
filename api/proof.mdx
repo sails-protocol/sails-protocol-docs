@@ -8,6 +8,25 @@ OpenProof records claims, evidence and verification verdicts. A receipt or hash 
 
 ---
 
+## Evidence and verification flow
+
+```mermaid
+flowchart TD
+    A[Participant asserts claim] --> B[Claim record]
+    B --> C[Submit proof and evidence]
+    C --> D[Verification verdict]
+    C --> E[Signed media digest]
+    E --> F[Optional timestamp anchor]
+    B --> G[Evidence bundle]
+    D --> G
+    E --> G
+    F --> G
+    G --> H[Dispute review]
+    I[Independent payment checks] --> H
+```
+
+The evidence path supports integrity and attribution checks. Independent payment checks remain separate: neither the verdict nor the timestamp alone establishes receipt or finality.
+
 ## POST /v1/proof/claims
 
 Assert a claim — the first step in the proof chain. A claim states what you are asserting (for example, that you sent a PIX payment) before you attach any evidence. Claims are scoped to a specific trade when a `tradeId` is provided.
