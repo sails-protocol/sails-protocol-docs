@@ -4,7 +4,7 @@ sidebarTitle: "Liquidity"
 description: "REST endpoints for publishing sell/buy offers, discovering available offers, querying the order book, and matching offers to trade intents."
 ---
 
-The OpenLiquidity API is Sails Protocol's discovery layer. It lets you publish offers to the network, browse what other participants are willing to trade, inspect the order book for a specific asset, and find the best counterparty match for a given trade intent. Sails discovery is non-custodial and decentralized — no central order-book authority controls what gets listed or matched. All monetary values (prices, amounts) are submitted and returned as **decimal strings** to preserve precision across all languages and runtimes (RFC-009).
+The OpenLiquidity API is Sails Protocol's discovery layer. It lets you publish offers to the network, browse what other participants are willing to trade, inspect the order book for a specific asset, and find the best counterparty match for a given trade intent. The reference node exposes its configured liquidity providers and internal order book. Discovery itself does not custody funds; cross-operator liquidity portability and global order-book coverage are separate properties that require evidence. All monetary values (prices, amounts) are submitted and returned as **decimal strings** to preserve precision across all languages and runtimes (RFC-009).
 
 <Note>
   Authenticated endpoints require a `Bearer` session token in the `Authorization` header. Obtain one via `POST /v1/identity/authenticate` (see [Identity](/api/identity)).
@@ -23,7 +23,7 @@ Retrieve a paginated list of active offers filtered by asset and side, with opti
 ### Query Parameters
 
 <ParamField query="asset" type="string" required>
-  Asset symbol to filter by, e.g. `BTC`, `USDT`.
+  Asset identifier to filter by, e.g. `BTC`, `USDT_ERC20`.
 </ParamField>
 
 <ParamField query="side" type="string" required>
@@ -125,7 +125,7 @@ Create and publish a new offer to the Sails liquidity network. Your `participant
 ### Request Body
 
 <ParamField body="asset" type="string" required>
-  The asset you want to trade — one of `BTC`, `LN_BTC`, `LIQUID_BTC`, `RSK_BTC`, `USDT_ERC20`, `USDT_TRC20`, `USDT_LIQUID`, `USDT_LIGHTNING`, `SPARK`, `STACKS`.
+  The schema recognizes `BTC`, `LN_BTC`, `LIQUID_BTC`, `RSK_BTC`, `USDT_ERC20`, `USDT_TRC20`, `USDT_LIQUID`, `USDT_LIGHTNING`, `SPARK`, `STACKS`. A recognized identifier does not establish settlement availability. New `LN_BTC` offers are rejected with `RAIL_CLOSED` in every environment.
 </ParamField>
 
 <ParamField body="side" type="string" required>
@@ -165,7 +165,7 @@ Create and publish a new offer to the Sails liquidity network. Your `participant
 </ParamField>
 
 <ParamField body="idempotencyKey" type="string">
-  Optional (up to 200 characters). Retrying with the same key returns the same offer instead of publishing a duplicate.
+  Optional (up to 200 characters). Use a stable key for retries of the same logical request; do not reuse it with changed terms. If the outcome is uncertain, check your existing offers before creating another.
 </ParamField>
 
 <CodeGroup>
@@ -263,7 +263,7 @@ Retrieve the current order book for a specific asset — all active bids (BUY of
 ### Path Parameters
 
 <ParamField path="asset" type="string" required>
-  The asset symbol to query, e.g. `BTC` or `USDT`.
+  The asset identifier to query, e.g. `BTC` or `USDT_ERC20`.
 </ParamField>
 
 ### Response
@@ -435,7 +435,7 @@ curl -X PATCH https://your-node.example.com/v1/liquidity/offers/offer_abc123/sta
 
 **`POST /v1/liquidity/match`**
 
-Given a trade intent, find the best available offer that satisfies it. The match engine ranks candidates by price. Use this before calling `POST /v1/openp2p/trades` to identify the optimal counterparty.
+Find a candidate on the opposite side for the requested asset and amount. The internal order book filters active offers by amount bounds and ranks by price. A match does not establish counterparty suitability, reserved capacity or settlement eligibility.
 
 ### Request Body
 
@@ -483,7 +483,7 @@ curl -X POST https://your-node.example.com/v1/liquidity/match \
 The response is the best matching offer summary, or `null` if no offer satisfies the given asset, side, and amount.
 
 <Tip>
-  Pass the matched offer's `id` as `offerId` when calling `POST /v1/openp2p/trades` to open a trade directly against this counterparty. See [Trades](/api/trades) for the next step.
+  Review the matched offer, counterparty and applicable rail restrictions; obtain user approval before opening a trade using its `id` as `offerId`. See [Trades](/api/trades) for the next step.
 </Tip>
 
 ---
@@ -497,6 +497,7 @@ The response is the best matching offer summary, or `null` if no offer satisfies
   | `AUTH_ERROR` | 401 | Missing or expired session token on a protected endpoint |
   | `FORBIDDEN` | 403 | Attempting to modify an offer that belongs to another participant |
   | `NOT_FOUND` | 404 | The requested offer ID does not exist |
+  | `RAIL_CLOSED` | 409 | New offer admission on a closed Day 0 rail |
   | `RATE_LIMIT_EXCEEDED` | 429 | Too many requests — check the `Retry-After` header |
   | `INTERNAL_ERROR` | 500 | Unexpected server error |
 </Expandable>
