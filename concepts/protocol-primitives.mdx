@@ -25,7 +25,7 @@ Sails Protocol is built from nine composable primitives. Every financial transac
     **HOW value actually moves.** Pluggable settlement providers lock and release funds according to agreed terms. Custody depends on the provider: Bitcoin MULTISIG uses a 2-of-3 script, while `WDK_USDT_EVM` is a server-custodial testnet reference. Other rails have separate eligibility and recovery constraints.
   </Card>
   <Card title="Reputation" icon="star" href="/concepts/reputation">
-    **WHY to trust a counterparty.** An outcome-based trust score computed from real settlement outcomes and tied to an Identity — not to any platform, app, or email address. Ratings never move it.
+    **WHY to trust a counterparty.** A node-local score associated with the registered identity, reflecting settlement outcomes and applicable burned-vouch penalties. Informational ratings do not change it.
   </Card>
   <Card title="Agent" icon="robot" href="/concepts/protocol-primitives">
     **WHO (or what) assists a participant.** Local AI (QVAC) drafts intents and offers, assesses risk, flags social-engineering patterns, and can propose advisory dispute rulings. Bounded discovery and proposals are supported; human approval precedes trade admission. QVAC has no autonomous settlement authority.
@@ -59,7 +59,7 @@ The following conceptual walkthrough shows how the primitives compose. It is not
     The buyer sends fiat directly to the seller (outside the protocol) and records a **Proof** — a `payment_sent` Claim with the payment receipt as evidence — then marks the payment as sent.
   </Step>
   <Step title="Escrow is released — Reputation updated">
-    After confirming receipt, the seller participates in the authorized release flow. Required signatures and successful settlement must be verified before treating the trade as completed. Node-local **Reputation** reflects recorded settlement outcomes.
+    After confirming receipt, the seller participates in the authorized release flow. Required signatures and successful settlement must be verified before treating the trade as completed. Node-local **Reputation** reflects recorded settlement outcomes and applicable burned-vouch penalties.
   </Step>
   <Step title="If contested: Dispute process begins">
     If either party disputes the outcome, the **Dispute** primitive is triggered: an arbiter is assigned, both parties submit evidence, and the arbiter's signed ruling determines the authorized disposition; the settlement path must then execute and be reconciled.
