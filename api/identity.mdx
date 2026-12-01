@@ -4,7 +4,7 @@ sidebarTitle: "Identity"
 description: "REST endpoints for registering participants with proof of possession, Ed25519 challenge-response authentication, WebSocket tickets, and participant profiles."
 ---
 
-Every action on a Sails node — publishing offers, opening trades, managing escrow — belongs to a participant identified by an **Ed25519 public key**. You generate the keypair on your own device, register the public key with proof that you hold it, and prove control again at each login by signing a challenge. See [Authentication](/api/authentication) for the step-by-step flow.
+Authenticated participant actions are associated with a registered **Ed25519 public key** on the node. Key possession is not proof of real-world identity or cross-operator account portability. You generate the keypair on your own device, register the public key with proof that you hold it, and prove control again at each login by signing a challenge. See [Authentication](/api/authentication) for the step-by-step flow.
 
 | Method | Path | Auth | Description |
 | --- | --- | --- | --- |
@@ -117,7 +117,7 @@ No session required. Returns only public identity fields — use [Reputation](/a
 </ResponseField>
 
 <ResponseField name="verified" type="boolean">
-  Whether the participant is marked verified.
+  Whether the node marks the participant verified. Do not interpret this field alone as proof of KYC, legal identity or counterparty safety.
 </ResponseField>
 
 ---
