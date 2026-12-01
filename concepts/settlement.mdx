@@ -90,10 +90,10 @@ const signed = signEscrowPsbt(pending.unsignedPsbtBase64, escrowKey.privateKey);
 const { complete } = await client.settlement.submitTransactionSignature(escrow.id, signed);
 ```
 
-Use `signEscrowArkTx()` for `LIGHTNING_HODL` and `signEscrowSafeUserOp()` for `SAFE_GUARD_EVM`.
+For existing `LIGHTNING_HODL` escrows, the SDK exposes `signEscrowArkTx()`; new admissions are closed. `signEscrowSafeUserOp()` is the candidate Safe signing helper, not evidence of a deployable provider.
 
 <Warning>
-  Store your escrow private key yourself — the node never receives it. If you lose it before the escrow settles, the funds can only be moved through a dispute and an arbiter's ruling.
+  Store your escrow private key yourself — the node never receives it. Loss of a key can prevent settlement. A dispute does not guarantee recovery: the required surviving keys, applicable authorization and provider-specific recovery path must still be available.
 </Warning>
 
 ## Crash recovery

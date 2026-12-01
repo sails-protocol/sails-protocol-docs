@@ -4,7 +4,7 @@ sidebarTitle: "P2P Trade"
 description: "The full P2P trade flow from each party's side — seller and buyer — with offers, trades, chat, payment proof, escrow, and settlement."
 ---
 
-In production, seller and buyer are different users in different apps, each with their own `SailsClient`, identity, and session. They coordinate only through shared IDs (`offer.id`, `trade.id`, `escrow.id`) and the trade channel. This guide shows what each side does, in order.
+In an integration, seller and buyer are separate participants, each with their own `SailsClient`, identity, and session. They coordinate only through shared IDs (`offer.id`, `trade.id`, `escrow.id`) and the trade channel. This guide illustrates the coordination sequence with simulated settlement. The reference runtime is not approved for production.
 
 <Note>
   Custody depends on the settlement provider: client-held-key providers (`MULTISIG`, `LIGHTNING_HODL`, `SAFE_GUARD_EVM`) keep buyer and seller keys on their devices, while `WDK_USDT_EVM` is server-custodial and `MOCK` moves no real funds. See [Escrow Lifecycle](/guides/escrow-lifecycle) before choosing one.
@@ -18,8 +18,8 @@ const client = new SailsClient({ baseUrl: process.env.SAILS_BASE_URL! });
 const { participant, keypair } = await client.identity.create(undefined, 'Alice');
 await client.identity.authenticate(keypair);
 
-// Production nodes enforce capability grants — idempotent, run it on every login.
-await client.capabilities.ensureCanonicalGrants(participant.id);
+// Where capability enforcement applies, request the required grants
+// after obtaining the participant's consent.
 
 // Releases, refunds, and rulings pay your registered address for the asset.
 await client.settlement.setPayoutAddress({ asset: 'BTC', address: myBtcAddress });
@@ -45,6 +45,7 @@ const offer = await seller.liquidity.publish({
 ```typescript
 const { offers } = await buyer.liquidity.discover({ asset: 'BTC', side: 'SELL', paymentMethod: 'PIX' });
 const chosen = offers[0];
+if (!chosen) throw new Error('No matching offer');
 
 // Check the counterparty before trading.
 const detail = await buyer.liquidity.getOffer(chosen.id);
@@ -72,10 +73,10 @@ The channel reconnects automatically; after a long disconnection, catch up with 
 ## 4. Seller: create and fund the escrow
 
 ```typescript
-const escrow = await seller.settlement.create({ tradeId: trade.id, lockedAmount: '0.01', asset: 'BTC' });
+const escrow = await seller.settlement.create({ tradeId: trade.id, lockedAmount: '0.01', asset: 'BTC', type: 'MOCK' });
 ```
 
-For client-held-key providers, both parties submit an escrow key (`submitKey`), the seller funds the deposit address on-chain, then locks. See [Escrow Lifecycle](/guides/escrow-lifecycle#client-held-keys-multisig).
+MOCK uses simulated funding. For the separate Bitcoin MULTISIG testnet flow, both parties submit escrow keys before funding and locking. See [Escrow Lifecycle](/guides/escrow-lifecycle#client-held-keys-multisig).
 
 ```typescript
 await seller.settlement.lock(escrow.id);
@@ -83,7 +84,7 @@ await seller.settlement.lock(escrow.id);
 
 ## 5. Buyer: pay off-chain and record it
 
-Pay the seller outside the protocol (PIX, bank transfer, …). Then record proof and mark the payment sent:
+Simulate the payment report and attach example evidence. Do not send real fiat or crypto for this walkthrough:
 
 ```typescript
 const claim = await buyer.proof.assertClaim({
@@ -98,13 +99,13 @@ await buyer.settlement.markPaymentSent(escrow.id);
 
 ## 6. Seller: confirm receipt and release
 
-Direct-call providers:
+For the MOCK walkthrough:
 
 ```typescript
-await seller.settlement.release(escrow.id); // pays the buyer's registered address
+await seller.settlement.release(escrow.id); // simulates release; no real funds
 ```
 
-Client-held-key providers run a signing round instead: `initiateRelease()`, then each required signer calls `submitTransactionSignature()` with their own signature. `complete: true` means the release transaction was broadcast.
+Separate client-held-key validation flows use a signing round instead: `initiateRelease()`, then each required signer calls `submitTransactionSignature()` with their own signature. `complete: true` means the release transaction was broadcast.
 
 ## 7. Both: rate the trade
 

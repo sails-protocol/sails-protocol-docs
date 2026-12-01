@@ -4,7 +4,7 @@ sidebarTitle: "Overview"
 description: "The Sails Protocol REST API exposes the protocol modules over HTTP and WebSocket. Base URL, module prefixes, health checks, response format, and error codes."
 ---
 
-The Sails Protocol node exposes a versioned REST API under `/v1/*`, plus WebSocket channels for real-time trade communication. Every request and response body is JSON. Application-facing flows are organized around the Intent lifecycle: you express what you want to do, and the node coordinates the underlying modules.
+The Sails Protocol node exposes a versioned REST API under `/v1/*`, plus WebSocket channels for real-time trade communication. Structured HTTP request and response bodies generally use JSON; metrics and binary evidence have separate formats. Application-facing flows are organized around the Intent lifecycle: you express what you want to do, and the node coordinates the underlying modules.
 
 ## Base URL
 
@@ -106,6 +106,7 @@ Every error includes a `requestId` that matches the node's log line for that req
 | `FORBIDDEN` | 403 | Authenticated, but not authorized for this resource or action |
 | `NOT_FOUND` | 404 | The referenced resource does not exist |
 | `ESCROW_ERROR` | 409 | An escrow or settlement action was attempted from an invalid state |
+| `RAIL_CLOSED` | 409 | New admission is refused for a closed rail. Do not retry to bypass the closure. |
 | `RATE_LIMIT_EXCEEDED` | 429 | Too many requests — retry after the time indicated in the response headers |
 | `REQUEST_ERROR` | 4xx | Request rejected for a reason not covered above |
 | `INTERNAL_ERROR` | 500 | Unexpected server error. The message is redacted outside development mode. |
@@ -128,7 +129,7 @@ All financial amounts are **decimal strings** (for example `"0.0015"`), never JS
 
 ## Versioning
 
-All routes are prefixed with `/v1/`. The public TypeScript SDK (`@satsails/p2p-trading-sdk`) follows a pre-v1 compatibility contract: documented methods don't change incompatibly before v1 — only additive changes are made. When a future major API version ships, its routes will be introduced alongside `/v1/` before the older version is retired.
+Protocol resource routes use `/v1/`; health, metrics and local API documentation have separate paths. The public TypeScript SDK (`@satsails/p2p-trading-sdk`) follows a pre-v1 compatibility contract: documented methods don't change incompatibly before v1 — only additive changes are made. When a future major API version ships, its routes will be introduced alongside `/v1/` before the older version is retired.
 
 <Tip>
   In non-production environments, the node serves an interactive OpenAPI (Swagger) UI at `/docs` for exploring and testing endpoints. It's disabled in production.
