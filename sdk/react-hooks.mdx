@@ -253,7 +253,7 @@ function ReputationPanel({ participantId }: { participantId: string }) {
 | `vouchFor` | mutation | Calls `reputation.vouchFor(voucheeId)` — requires session |
 
 <Warning>
-  The `rate` mutation stores feedback but does **not** affect the `ReputationScore` returned by `query`. Scores are computed solely from settlement outcomes (RFC-007 D8). Do not build UI that implies rating affects someone's reputation score.
+  The `rate` mutation stores feedback but does **not** affect the `ReputationScore` returned by `query`. The node-local score reflects settlement outcomes and applicable burned-vouch penalties. Do not build UI that implies rating affects someone's reputation score.
 </Warning>
 
 ---
