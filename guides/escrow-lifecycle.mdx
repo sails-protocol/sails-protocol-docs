@@ -97,7 +97,7 @@ const pending = await client.settlement.initiateRelease(escrow.id);
 // 6. Each required signer signs the PSBT on their own device and submits it.
 const signed = signEscrowPsbt(pending.unsignedPsbtBase64, escrowKey.privateKey);
 const { complete } = await client.settlement.submitTransactionSignature(escrow.id, signed);
-// complete === true once every required signer has submitted: the transaction was broadcast.
+// Check complete, the resulting escrow and provider outcome separately; submission is not final chain confirmation.
 ```
 
 <Note>
@@ -129,6 +129,23 @@ Same round, different payload: a JSON bundle containing an ERC-4337 user operati
 ## Two-person approval
 
 Nodes can require both parties to approve a release before it runs (`approveRelease()`, `getReleaseApprovals()`). When the node has this enabled, releases wait until `readyToRelease` is `true`.
+
+## Recovery and uncertain execution
+
+```mermaid
+flowchart TD
+    A[Interrupted or uncertain execution] --> B[Read durable escrow and pending round]
+    B --> C[Check provider observations]
+    C --> D{Outcome established?}
+    D -->|Yes| E[Reconcile recorded outcome]
+    D -->|No| F[Keep outcome uncertain]
+    F --> G[Check applicable recovery path]
+    G --> H{Required authority and signatures available?}
+    H -->|Yes| I[Evaluate authorized recovery]
+    H -->|No| J[Recovery may remain blocked]
+```
+
+This is an integrator's conceptual recovery checklist, not a new state machine or a guarantee of recoverability. Never retry a financial action merely because the prior response was lost. Bitcoin Gen-1 MULTISIG has no unilateral on-chain timelock recovery.
 
 ## Checking status
 
