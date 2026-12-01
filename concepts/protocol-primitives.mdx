@@ -16,13 +16,13 @@ Sails Protocol is built from nine composable primitives. Every financial transac
     **WHAT someone wants to happen.** An Intent is a machine-readable expression of a desired outcome — "buy 0.01 BTC at most $46,000 via PIX" — rather than an imperative command. The protocol coordinates around it.
   </Card>
   <Card title="Discovery" icon="magnifying-glass" href="/concepts/protocol-primitives">
-    **WHO ELSE this could happen with.** Discovery matches Intents with available offers and counterparties via P2P (HyperDHT) or an order book, without any central authority owning the matching process.
+    **WHO ELSE this could happen with.** Discovery matches Intents with available offers and counterparties via P2P (HyperDHT) or an order book, using the configured node's offer book and available peer transport. Cross-operator discovery is a separate capability requiring evidence.
   </Card>
   <Card title="Negotiation" icon="comments" href="/concepts/protocol-primitives">
     **HOW terms get agreed.** Two identities reach agreement over a trade channel. Today that's a real-time chat channel relayed by the node (`openp2p.chat()`); structured offer/counter-offer negotiation and agent-to-agent negotiation are part of the protocol design but not implemented yet.
   </Card>
   <Card title="Settlement" icon="lock" href="/concepts/settlement">
-    **HOW value actually moves.** Pluggable settlement providers lock and release funds according to agreed terms. Custody depends on the provider: client-held-key providers need two of three keys to move funds, while `WDK_USDT_EVM` is a disclosed server-custodial reference implementation.
+    **HOW value actually moves.** Pluggable settlement providers lock and release funds according to agreed terms. Custody depends on the provider: Bitcoin MULTISIG uses a 2-of-3 script, while `WDK_USDT_EVM` is a server-custodial testnet reference. Other rails have separate eligibility and recovery constraints.
   </Card>
   <Card title="Reputation" icon="star" href="/concepts/reputation">
     **WHY to trust a counterparty.** An outcome-based trust score computed from real settlement outcomes and tied to an Identity — not to any platform, app, or email address. Ratings never move it.
@@ -34,13 +34,13 @@ Sails Protocol is built from nine composable primitives. Every financial transac
     **HOW a claim gets verified.** A structured `Claim → Proof → Verification` chain represents verifiable assertions for off-chain events — payment receipts, collateral proofs, delivery confirmations — in a single consistent format any module can consume.
   </Card>
   <Card title="Dispute" icon="gavel" href="/concepts/protocol-primitives">
-    **HOW a disagreement gets formally resolved.** An assigned arbiter reviews both parties' evidence (optionally alongside an advisory AI proposal) and issues a ruling signed with their own key. A resolved dispute always produces a Settlement outcome: release, refund, or split.
+    **HOW a disagreement gets formally resolved.** An assigned arbiter reviews both parties' evidence (optionally alongside an advisory AI proposal) and issues a ruling signed with their own key. A ruling specifies a release, refund or split; successful execution depends on authorization, the provider and the required signatures.
   </Card>
 </CardGroup>
 
 ## How They Compose: A Full Trade
 
-The following walkthrough shows how the nine primitives chain together in a typical P2P BTC/fiat trade.
+The following conceptual walkthrough shows how the primitives compose. It is not a production-readiness claim or an executable funding tutorial.
 
 <Steps>
   <Step title="Seller establishes Identity and publishes an offer">
@@ -59,10 +59,10 @@ The following walkthrough shows how the nine primitives chain together in a typi
     The buyer sends fiat directly to the seller (outside the protocol) and records a **Proof** — a `payment_sent` Claim with the payment receipt as evidence — then marks the payment as sent.
   </Step>
   <Step title="Escrow is released — Reputation updated">
-    The seller confirms receipt and signs the escrow release. The BTC settles to the buyer's wallet. Both parties' **Reputation** scores are updated automatically from the trade outcome.
+    After confirming receipt, the seller participates in the authorized release flow. Required signatures and successful settlement must be verified before treating the trade as completed. Node-local **Reputation** reflects recorded settlement outcomes.
   </Step>
   <Step title="If contested: Dispute process begins">
-    If either party disputes the outcome, the **Dispute** primitive is triggered: an arbiter is assigned, both parties submit evidence, and the arbiter's signed ruling resolves back into a Settlement state transition.
+    If either party disputes the outcome, the **Dispute** primitive is triggered: an arbiter is assigned, both parties submit evidence, and the arbiter's signed ruling determines the authorized disposition; the settlement path must then execute and be reconciled.
   </Step>
 </Steps>
 
