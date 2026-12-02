@@ -246,8 +246,8 @@ await client.paymentAccounts.register(accountHash, 'PIX');
 | `issueVerificationNonce(proofId)` | `{ nonce }` (session) |
 | `verifyProof(proofId, { verdict, nonce, reason? })` | `Verification` (session) |
 | `getEvidenceBundle(claimId)` | `EvidenceBundle` (session) |
-| `attachEvidence(proofId, media, mimeType, wallet)` | `EvidenceReference` — signs the media digest with your wallet (session) |
-| `anchorEvidence(evidenceReferenceId)` | Anchors to Bitcoin via OpenTimestamps — a real network call (session) |
+| `attachEvidence(proofId, media, mimeType, wallet)` | `EvidenceReference` — hashes raw bytes, requests a wallet signature and uploads base64 media (session); no chunked/streaming upload, large video payloads not validated |
+| `anchorEvidence(evidenceReferenceId)` | `EvidenceReference` — submits a digest to the OpenTimestamps calendar (session); pending proof, `upgraded: false`, not confirmed Bitcoin anchoring. Repository upgrade/verification is not implemented. |
 | `getTradeEvidenceBundle(tradeId)` | `TradeEvidenceBundle` (session, trade party) |
 
 ---

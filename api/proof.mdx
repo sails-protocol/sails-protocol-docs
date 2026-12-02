@@ -172,7 +172,7 @@ Attach a media file to an existing proof as a signed `EvidenceReference`. The me
 ### Request Body
 
 <ParamField body="mediaBase64" type="string" required>
-  The raw media file, base64-encoded.
+  The raw media file, base64-encoded in a JSON request. The repository SDK does not implement chunked or streaming upload; large multi-megabyte video payloads have not been validated.
 </ParamField>
 
 <ParamField body="mimeType" type="string" required>
@@ -274,7 +274,7 @@ The response includes a `timeline` array with hash-chained entries (`entryHash` 
 
 ## POST /v1/proof/evidence/:id/anchor
 
-Request timestamp anchoring for an evidence reference through the configured timestamp provider. Submission is distinct from confirmed anchoring; verify the returned proof and its confirmation status before relying on it.
+Submit an evidence digest to the configured OpenTimestamps calendar. The reference implementation returns a pending proof (`anchorType`, `anchorId`, `submittedAt`, `upgraded: false`). The `anchorId` contains the base64-encoded pending proof blob, not a Bitcoin transaction ID. The repository does not implement proof upgrade or Bitcoin block verification; `upgrade()` throws rather than reporting a fabricated confirmation. Independent verification is required before claiming a confirmed Bitcoin timestamp.
 
 ### Path Parameters
 
