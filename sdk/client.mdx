@@ -105,7 +105,7 @@ const mine = await client.liquidity.getMyOffers();        // session
 | --- | --- |
 | `discover({ asset, side, limit?, offset?, paymentMethod?, priceMin?, priceMax? })` | `{ offers, sources, total, hasMore }` — `limit` defaults to 10, max 50; internal fetch capped at 500 candidates, so deep offsets may return incomplete pages |
 | `getOffer(offerId)` | `PublicOfferDetail` with public owner profile under `seller`, not `user` |
-| `publish(input)` | `Offer` (session) |
+| `publish(input)` | `Offer` (session) — local offer creation, not signed logical Offer capacity declaration |
 | `book(asset)` | `OrderBook` — bounded snapshot, up to 10 bids and 10 asks |
 | `updateStatus(offerId, status)` | `Offer` (session) — `ACTIVE`, `PAUSED`, `COMPLETED`, `CANCELLED` |
 | `match({ asset, side, amount })` | `LiquidityOfferSummary` from the first available provider yielding a match, or `null`; not a capacity reservation |
