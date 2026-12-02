@@ -65,10 +65,11 @@ channel.onEvent((frame) => {
   if (frame.type === 'ESCROW_STATUS_UPDATE') refreshEscrow();
   if (frame.type === 'RISK_WARNING') showWarning(frame.payload);
 });
-channel.send({ content: 'Ready — please share payment details.' });
+// Send interactively only after connection and subscription readiness are established.
+// The open event alone does not acknowledge JOIN_TRADE.
 ```
 
-The channel reconnects automatically; after a long disconnection, catch up with `openp2p.reconcileTrade(trade.id, lastSeenAt)`.
+The channel reconnects automatically; after a disconnection, reconcile with `openp2p.reconcileTrade(trade.id, lastSeenAt)` and fetch paginated history as needed. There is no dedicated join acknowledgement; handle errors and do not assume complete delivery. See [WebSocket](/api/websocket).
 
 ## 4. Seller: create and fund the escrow
 
@@ -105,7 +106,7 @@ For the MOCK walkthrough:
 await seller.settlement.release(escrow.id); // simulates release; no real funds
 ```
 
-Separate client-held-key validation flows use a signing round instead: `initiateRelease()`, then each required signer calls `submitTransactionSignature()` with their own signature. `complete: true` means the release transaction was broadcast.
+Separate client-held-key validation flows use a signing round instead: `initiateRelease()`, then each required signer calls `submitTransactionSignature()` with their own signature. `complete: true` indicates completion of the signature collection/execution flow, not independent proof of broadcast or final chain confirmation across providers. Read the resulting escrow and verify the provider outcome before treating settlement as complete.
 
 ## 7. Both: rate the trade
 

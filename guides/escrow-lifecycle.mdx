@@ -94,7 +94,8 @@ await client.settlement.lock(escrow.id); // the node verifies the funding before
 // 5. After the buyer's markPaymentSent(), start a release round.
 const pending = await client.settlement.initiateRelease(escrow.id);
 
-// 6. Each required signer signs the PSBT on their own device and submits it.
+// 6. Independently verify the intended outcome, destination and applicable fees before signing.
+// Each required signer signs on their own device and submits it.
 const signed = signEscrowPsbt(pending.unsignedPsbtBase64, escrowKey.privateKey);
 const { complete } = await client.settlement.submitTransactionSignature(escrow.id, signed);
 // Check complete, the resulting escrow and provider outcome separately; submission is not final chain confirmation.
@@ -103,6 +104,8 @@ const { complete } = await client.settlement.submitTransactionSignature(escrow.i
 <Note>
   `multisigAddr` stays `null` until both buyer and seller have submitted their keys. Never fund an escrow before the address exists.
 </Note>
+
+The repository SDK's fee-aware verifier is separate from the signing helper; review the [SDK reference](/sdk/client) before adapting this testnet illustration. It does not establish fee activation or production readiness.
 
 Refunds follow the same pattern with `initiateRefund()`. Only one round can be in flight per escrow; read it with `getPendingTransaction()`.
 

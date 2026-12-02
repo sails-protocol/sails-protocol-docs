@@ -96,7 +96,7 @@ CREATED → FUNDS_LOCKED → PAYMENT_PENDING → COMPLETED
 await client.settlement.release(escrow.id);
 ```
 
-**Client-held-key providers** (`MULTISIG`, `LIGHTNING_HODL`, `SAFE_GUARD_EVM`) run a signing round: the node builds an unsigned transaction, each required signer signs it on their own device, and it's broadcast when the last signature arrives:
+**Client-held-key providers** (`MULTISIG`, `LIGHTNING_HODL`, `SAFE_GUARD_EVM`) run a signing round: the node builds an unsigned transaction, each required signer signs it on their own device, and the provider attempts execution when its required signing and authorization conditions are met. This Bitcoin testnet illustration is not a production guide:
 
 ```typescript
 import { generateEscrowKeypair, signEscrowPsbt } from '@satsails/p2p-trading-sdk';
@@ -107,9 +107,12 @@ await client.settlement.submitKey(escrow.id, escrowKey.publicKeyHex);
 // … funded, locked, payment marked sent …
 
 const pending = await client.settlement.initiateRelease(escrow.id);
+// Independently verify the expected outcome, destination and applicable fees first.
 const signed = signEscrowPsbt(pending.unsignedPsbtBase64, escrowKey.privateKey);
 const { complete } = await client.settlement.submitTransactionSignature(escrow.id, signed);
 ```
+
+Check the resulting escrow and provider observations separately; `complete` is not independent proof of chain confirmation. The fee-aware verifier described in the [SDK reference](/sdk/client) is not automatically called by the signing helper.
 
 For existing `LIGHTNING_HODL` escrows, the SDK exposes `signEscrowArkTx()`; new admissions are closed. `signEscrowSafeUserOp()` is the candidate Safe signing helper, not evidence of a deployable provider.
 
