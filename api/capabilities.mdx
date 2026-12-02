@@ -24,7 +24,7 @@ An unknown name, or a scope that belongs to a different capability, is rejected 
 | Method | Path | Auth | Description |
 | --- | --- | --- | --- |
 | POST | `/v1/capabilities/register` | Session | Self-issue a grant |
-| GET | `/v1/capabilities/:participantId` | — | A participant's live (non-revoked) grants |
+| GET | `/v1/capabilities/:participantId` | — | A participant's non-revoked grant records |
 | POST | `/v1/capabilities/:grantId/revoke` | Session | Revoke one of your grants |
 
 ---
@@ -42,7 +42,7 @@ An unknown name, or a scope that belongs to a different capability, is rejected 
 </ParamField>
 
 <ParamField body="constraints" type="object">
-  Optional constraints on the grant, for example `{ "expiresAt": "…" }`.
+  Optional constraint metadata. Use a valid ISO 8601 timestamp for `expiresAt`; action gates evaluate expiry and required scope separately. Do not assume arbitrary constraint keys are enforced.
 </ParamField>
 
 ```json Request
@@ -56,14 +56,11 @@ An unknown name, or a scope that belongs to a different capability, is rejected 
 {
   "success": true,
   "data": {
-    "id": "…",
+    "grantId": "…",
     "grantedTo": "5b1c…",
     "capabilityName": "settlement",
     "scope": ["settlement.escrow.released", "settlement.escrow.refunded", "settlement.escrow.split"],
-    "constraints": null,
-    "issuedBy": "5b1c…",
-    "revokedAt": null,
-    "createdAt": "2026-09-21T10:00:00.000Z"
+    "issuedBy": "5b1c…"
   }
 }
 ```
@@ -76,7 +73,7 @@ Registration is idempotent: if you already hold an equivalent live grant (same c
 
 **`GET /v1/capabilities/:participantId`**
 
-Returns the participant's grants that haven't been revoked. No session required.
+Returns non-revoked grant records, including potentially expired grants. No session required. Listing a record does not prove effective authorization: the node resolves a matching non-revoked, unexpired grant for the required scope when evaluating a gate. Do not put secrets in publicly readable constraint metadata.
 
 ---
 
@@ -100,7 +97,7 @@ const grant = await client.capabilities.register({
   scope: ['intent.created', 'intent.discovering'],
 });
 const grants = await client.capabilities.list(participantId);
-await client.capabilities.revoke(grant.id);
+await client.capabilities.revoke(grant.grantId);
 ```
 
 <Warning>

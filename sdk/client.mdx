@@ -279,8 +279,8 @@ Each inference call runs in the configured local runtime; review the output befo
 | Method | Returns |
 | --- | --- |
 | `ensureCanonicalGrants(participantId)` | Additive. Idempotently self-issues the canonical `trade-coordination` and `settlement` grants. Use only after explicit consent to the scopes; do not automatically recreate revoked grants. |
-| `register({ capabilityName, scope, constraints? })` | `CapabilityGrant` — canonical pairs only |
-| `list(participantId)` | Live grants |
+| `register({ capabilityName, scope, constraints? })` | `CapabilityGrant` — canonical pairs only; server identifier is `grantId` |
+| `list(participantId)` | Non-revoked grant records, potentially including expired grants; not a proof of effective authorization |
 | `revoke(grantId)` | — |
 | `registerFromWallet(wallet)` | **Deprecated** — use `ensureCanonicalGrants()` |
 
