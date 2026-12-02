@@ -86,7 +86,7 @@ The protocol itself is a specification of interfaces, events, and behavior. The 
   </Accordion>
 
   <Accordion title="8. Proof — how a claim is verified">
-    The `Claim → Proof → Verification` chain, with signed evidence media (local or S3-compatible storage), duplicate-evidence detection across trades, optional OpenTimestamps anchoring, and hash-chained trade evidence bundles.
+    The `Claim → Proof → Verification` chain, with signed evidence media (local or S3-compatible storage), duplicate-evidence detection across trades, optional submission of digests to an OpenTimestamps calendar (pending proof only; Bitcoin confirmation is not implemented in the reference node), and hash-chained trade evidence bundles.
 
     **API:** `POST /v1/proof/claims`, `POST /v1/proof/proofs`, `POST /v1/proof/proofs/:id/evidence`, `GET /v1/proof/trades/:tradeId/bundle`
   </Accordion>
