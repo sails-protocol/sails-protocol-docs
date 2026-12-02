@@ -6,6 +6,23 @@ description: "Learn how Ed25519 proof of possession, node registration and trans
 
 Sails authenticates participants through Ed25519 proof of possession. The economic identity is represented by the participant's public key; node-local records and sessions are separate. Reusing a key does not automatically transfer reputation, registration or recovery state between operators.
 
+## Identity, registration and transport
+
+```mermaid
+flowchart TD
+    A[Participant-held Ed25519 key] --> B[Proof of possession]
+    B --> C[Registration on node A]
+    C --> D[Node-local participant ID]
+    A --> E[Sign login challenge]
+    E --> F[Node-local session]
+    G[Ephemeral transport key] --> H[Linked peer identifier]
+    H -.-> D
+    A --> I[Separate registration on node B]
+    I --> J[Separate participant record]
+```
+
+Possession of the same economic identity key does not automatically copy sessions, registration, reputation or recovery state between independent operators. A transport identifier is not the economic identity key.
+
 ## Creating an Identity
 
 Use the `identity.create()` method to register a new participant. The SDK generates a fresh Ed25519 keypair automatically if you don't supply one.
@@ -61,7 +78,7 @@ console.log('Challenge expires in:', expiresIn, 'seconds');
 
 ## Wallet-Backed Authentication
 
-If your application stores the private key in a hardware wallet or an external signing device, you can register and authenticate without the raw secret key ever touching the SDK. The private key stays inside your wallet at all times.
+If your application stores the private key in a hardware wallet or an external signing device, you can register and authenticate without the raw secret key ever touching the SDK. A correctly implemented external signer can keep its private key inside the signing environment; verify the wallet's actual key-handling guarantees.
 
 ```typescript
 // Register — the wallet signs the proof of possession; the private key never leaves it
@@ -95,5 +112,5 @@ const me = await client.identity.me();
 ```
 
 <Tip>
-  Your participant ID and public key are public information — share them freely with counterparties. Only your private key must be kept secret. Your public key is how others verify your signatures and look up your reputation score.
+  Your participant ID and public key are public information — share them freely with counterparties. Keep private keys, session tokens and single-use tickets secret. Public identifiers can also reveal correlations between activities; share them only as appropriate. Your public key is how others verify your signatures and look up your reputation score.
 </Tip>
