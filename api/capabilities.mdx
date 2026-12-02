@@ -10,6 +10,24 @@ A capability grant is a participant's recorded consent to a specific class of pr
   Production configuration requires capability enforcement; this does not imply production approval. Explain the requested scopes and obtain consent before issuing grants. The SDK helper can issue both canonical grants, so do not invoke it silently or restore revoked grants automatically.
 </Note>
 
+## How capability checks fit into authorization
+
+```mermaid
+flowchart TD
+    A[Participant consent] --> B[Self-issued grant]
+    B --> C[Non-revoked grant records]
+    D[Requested gated action] --> E[Resolve matching grant]
+    C --> E
+    E --> F{Matching scope and applicable expiry check?}
+    F -->|No matching grant| G[Reject at capability gate]
+    F -->|Matching grant| H[Other applicable authority checks]
+    H --> I{All required conditions satisfied?}
+    I -->|No| J[Reject or defer under applicable rules]
+    I -->|Yes| K[Eligible for applicable action]
+```
+
+This conceptual diagram describes capability enforcement when enabled, not a complete execution sequence. Listing a grant is not authorization; a matching grant alone does not authorize settlement, replace required signatures, or establish successful execution. Use valid timestamps and do not infer enforcement of arbitrary metadata.
+
 ## Canonical capabilities
 
 Only these (`capabilityName`, `scope`) pairs can be registered. Each scope is checked by a real gate in the node:
