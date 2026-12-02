@@ -143,6 +143,10 @@ The response includes `kind`, `requiredSigners` (the participant IDs that must s
 
 Only one round can be in flight per escrow. On a disputed release the arbiter's signature is already embedded, so only one party needs to sign.
 
+<Warning>
+  A signing round is not an instruction to sign blindly. Verify the expected economic outcome, destination and applicable fee constraints independently before authorizing a transaction. The repository SDK's `verifyFeeAwarePsbt()` is separate from `signEscrowPsbt()`; see the [SDK signing boundary](/sdk/client). This groundwork does not establish fee activation or production readiness.
+</Warning>
+
 ### Submit your signature
 
 **`POST /v1/settlement/escrow/:id/submit-transaction-signature`**

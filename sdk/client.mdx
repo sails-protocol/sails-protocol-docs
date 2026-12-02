@@ -191,6 +191,10 @@ const { complete } = await client.settlement.submitTransactionSignature(escrow.i
 | `appealDispute(disputeId)` | `{ dispute, appealFeeRequired }` (market arbitration) |
 | `setPayoutAddress({ asset, address })` / `getPayoutAddress(participantId, asset)` | Your payout address (session; self only) |
 
+<Warning>
+  The repository SDK exports `verifyFeeAwarePsbt()` as fee-aware signing groundwork. It verifies a signed V2 policy using an explicit verification context and checks the expected Outcome, fee outputs and a mandatory client fee-rate cap. `signEscrowPsbt()` does not automatically perform this verification. Independently pinned policy authority and Reference UI signing integration remain pre-activation obligations; never accept authority keys supplied by the node. This is repository implementation evidence, not npm release availability, fee activation or production approval. See the [canonical SDK guide at the reviewed source revision](https://github.com/sails-protocol/Sails-Protocol/blob/a125c10da22115fe76f0d7604369b0c1402e4454/docs/SDK_GUIDE.md) and [PR #794 merge scope](https://github.com/sails-protocol/Sails-Protocol/pull/794#issuecomment-7247765522).
+</Warning>
+
 Client-held-key signing helpers are top-level exports: `generateEscrowKeypair()`, `signEscrowPsbt()` (`MULTISIG`), `signEscrowArkTx()` (`LIGHTNING_HODL`), `signEscrowSafeUserOp()` and `parseSafeGuardBundle()` (`SAFE_GUARD_EVM`). `canonicalizeAuthorityDecision()` and `hashAuthorityDecision()` are exported for arbiters who build rulings manually.
 
 ---
