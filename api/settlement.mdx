@@ -242,7 +242,7 @@ The node verifies the signature against the arbiter's registered key before any 
 
 **`POST /v1/settlement/disputes/:id/appeal`**
 
-Either party can reopen a `RESOLVED` dispute for a larger, reputation-weighted panel when the node runs market arbitration. Returns `{ dispute, appealFeeRequired }`; the appeal fee is refunded or forfeited once the panel rules.
+Either party can reopen a `RESOLVED` dispute for a larger, reputation-weighted panel when the node runs market arbitration. Returns `{ dispute, appealFeeRequired }`. The amount is informational: the appeal operation records the obligation but does not itself collect payment. Verify actual payment, refund or forfeiture separately.
 
 ### Semantic record
 
