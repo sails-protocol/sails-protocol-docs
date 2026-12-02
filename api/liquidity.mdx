@@ -120,7 +120,7 @@ curl "https://your-node.example.com/v1/liquidity/offers?asset=BTC&side=SELL&paym
 
 **`POST /v1/liquidity/offers`** *(authentication required)*
 
-Create and publish a new offer to the Sails liquidity network. Your `participantId` is derived from your session — never pass it in the request body.
+Create an offer in the reference node's internal order book. This endpoint persists an Offer linked to an Intent; it does not itself guarantee cross-node publication, a resolved signed logical Offer, or reserved capacity. Your `participantId` is derived from your session — never pass it in the request body.
 
 ### Request Body
 
@@ -432,6 +432,18 @@ curl -X PATCH https://your-node.example.com/v1/liquidity/offers/offer_abc123/sta
 <Warning>
   You can only update offers that belong to your authenticated session. Attempting to modify another participant's offer returns `403 FORBIDDEN`.
 </Warning>
+
+---
+
+## Declare capacity for a logical Offer
+
+**`POST /v1/liquidity/offers/:logicalOfferId/capacity`** (session required)
+
+The reference node includes an owner-signed capacity declaration route, separate from local offer creation. It requires a resolved logical Offer belonging to the declaring economic key and matching the declared asset. The authenticated session must belong to that same key; a session alone cannot authorize capacity changes.
+
+The signed declaration binds the logical Offer ID, owner public key, asset, positive `capacityTotal` (exactly eight fractional digits), strictly increasing integer `capacityRevision`, network ID and UTC `issuedAt` with milliseconds. The body includes these fields except the logical Offer ID, which is supplied in the path, plus the signature. The reference implementation validates the `sails-offer-capacity-v1` signature and persists the declaration; the response data contains `capacityRevision` and `capacityTotal`.
+
+This route is repository implementation evidence, not approval of production capacity reservation, funding, or cross-node admission. The current SDK liquidity module does not expose a dedicated declaration helper. Do not confuse a local Offer ID with the signed logical Offer ID.
 
 ---
 
