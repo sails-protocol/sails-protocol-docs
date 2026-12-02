@@ -31,7 +31,7 @@ Sails Protocol is built from nine composable primitives. Every financial transac
     **WHO (or what) assists a participant.** Local AI (QVAC) drafts intents and offers, assesses risk, flags social-engineering patterns, and can propose advisory dispute rulings. Bounded discovery and proposals are supported; human approval precedes trade admission. QVAC has no autonomous settlement authority.
   </Card>
   <Card title="Proof" icon="shield-check" href="/concepts/protocol-primitives">
-    **HOW a claim gets verified.** A structured `Claim → Proof → Verification` chain represents verifiable assertions for off-chain events — payment receipts, collateral proofs, delivery confirmations — in a single consistent format any module can consume.
+    **HOW claims and evidence are evaluated.** A structured `Claim → Proof → Verification` chain represents assertions, evidence and verification verdicts. It supports integrity and attribution checks, not automatic verification of external payment, collateral or delivery. See [OpenProof](/api/proof).
   </Card>
   <Card title="Dispute" icon="gavel" href="/concepts/protocol-primitives">
     **HOW a disagreement gets formally resolved.** An assigned arbiter reviews both parties' evidence (optionally alongside an advisory AI proposal) and issues a ruling signed with their own key. A ruling specifies a release, refund or split; successful execution depends on authorization, the provider and the required signatures.
@@ -56,7 +56,7 @@ The following conceptual walkthrough shows how the primitives compose. It is not
     With terms agreed, the **Settlement** primitive creates an escrow (e.g. a 2-of-3 Bitcoin multisig). The seller funds and locks it; buyer and seller keys stay on their own devices.
   </Step>
   <Step title="Buyer submits payment Proof">
-    The buyer sends fiat directly to the seller (outside the protocol) and records a **Proof** — a `payment_sent` Claim with the payment receipt as evidence — then marks the payment as sent.
+    The buyer sends fiat directly to the seller (outside the protocol), records a `payment_sent` Claim and attaches a separate Proof containing evidence, then reports payment. The seller must independently verify receipt.
   </Step>
   <Step title="Escrow is released — Reputation updated">
     After confirming receipt, the seller participates in the authorized release flow. Required signatures and successful settlement must be verified before treating the trade as completed. Node-local **Reputation** reflects recorded settlement outcomes and applicable burned-vouch penalties.

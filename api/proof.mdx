@@ -16,7 +16,8 @@ flowchart TD
     B --> C[Submit proof and evidence]
     C --> D[Verification verdict]
     C --> E[Signed media digest]
-    E --> F[Optional timestamp anchor]
+    E --> F[Optional calendar submission]
+    F --> G[Pending proof - external verification required]
     B --> G[Evidence bundle]
     D --> G
     E --> G
@@ -282,7 +283,7 @@ Submit an evidence digest to the configured OpenTimestamps calendar. The referen
   The ID of the `EvidenceReference` to anchor.
 </ParamField>
 
-Anchoring is not performed automatically on every evidence submission — you (or a Policy Engine hook) decide when non-repudiation matters enough to warrant it. The resulting `AnchorProof` is persisted and included in future evidence bundle responses.
+Timestamp submission is not automatic on every evidence submission. The resulting pending `AnchorProof` is persisted and included in future evidence bundle responses; persistence is not confirmation.
 
 <Tip>
   Submit a `payment_sent` claim and its evidence as soon as you pay. If the trade ends in a dispute, you can reference stored evidence from the dispute (`evidenceReferenceId`), and the bundle can help the arbiter assess evidence. A matching hash or timestamp is not a substitute for independently checking payment receipt.
