@@ -4,7 +4,7 @@ sidebarTitle: "Peers"
 description: "REST endpoints for starting and stopping your HyperDHT node, joining discovery topics and per-trade channels, and broadcasting offers to connected peers."
 ---
 
-The Peers API manages your participant's presence on HyperDHT â€” the Pears (Holepunch) P2P transport that lets participants discover each other and exchange data directly, with NAT traversal. The node keeps one P2P node per participant in a server-side registry, so many participants can share the same process.
+The Peers API manages participant-scoped transport in the reference node. Pears (Holepunch) provides HyperDHT discovery and direct peer transport with NAT traversal. Starting transport first attempts Pears, then falls back to WebSocket Relay if the primary attempt fails or times out. The relay does not provide DHT topic membership.
 
 <Note>
   The Peers API is optional. HTTP offer discovery through [Liquidity](/api/liquidity) works without it. All endpoints require a session.
@@ -31,7 +31,7 @@ No body. The node generates an ephemeral Ed25519 P2P identity for your session â
 { "peerId": "a1b2c3d4â€¦", "transport": "â€¦" }
 ```
 
-`peerId` identifies the ephemeral transport keypair. It is not the participant's economic identity and does not establish reputation portability.
+`peerId` is a transport identifier, not the participant's economic identity or evidence of reputation portability. Inspect the returned `transport` to identify the selected provider. A successful relay start is not evidence of an active Pears node; topic and offer-announcement routes require an active Pears node and can return `409 CONFLICT`.
 
 ## Stop your node
 
@@ -39,7 +39,7 @@ No body. The node generates an ephemeral Ed25519 P2P identity for your session â
 
 ## Status
 
-**`GET /v1/peers/status`** â€” your node's connection status, peer count, and active topics.
+**`GET /v1/peers/status`** â€” reads the Pears registry's status, peer count and active topics. It is not a general health check for the fallback relay.
 
 ## Join a discovery topic
 
@@ -57,7 +57,7 @@ No body. The node generates an ephemeral Ed25519 P2P identity for your session â
   A trade you're a party to.
 </ParamField>
 
-Joins a topic scoped to that trade, so trade-specific data only reaches its counterparty. Returns `409` if you haven't started a node.
+The route checks trade participation before deriving and joining the trade-scoped topic. This admission check alone does not prove exclusive end-to-end delivery or confidentiality of every payload. Returns `409 CONFLICT` if no active Pears node exists.
 
 ## Broadcast an offer
 
@@ -83,7 +83,7 @@ Joins a topic scoped to that trade, so trade-specific data only reaches its coun
 { "deliveredTo": 12 }
 ```
 
-`deliveredTo` is the number of connected peers that received it. Returns `409` if you haven't started a node.
+`deliveredTo` counts writable peer connections on which the node called `write()` without a synchronous exception. It is not a remote acknowledgement, proof of receipt or offer persistence. Returns `409 CONFLICT` if no active Pears node exists. New `LN_BTC` offer announcements are rejected by the Day 0 rail guard (`RAIL_CLOSED`).
 
 <Warning>
   Broadcasting doesn't publish the offer to the HTTP offer book. Publish it with `POST /v1/liquidity/offers` first if you want it discoverable through both.

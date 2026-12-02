@@ -14,7 +14,9 @@ flowchart TD
     D --> E[PostgreSQL durable state]
     D --> F[Redis sessions and tickets]
     D --> G[Settlement providers]
-    D --> H[Pears transport]
+    D --> H[Peer transport selection]
+    H --> P[Pears HyperDHT primary]
+    H --> R[WebSocket relay fallback]
     D --> I[QVAC advisory inference]
 ```
 
@@ -30,7 +32,7 @@ The protocol itself is a specification of interfaces, events, and behavior. The 
   </Card>
 
   <Card title="Pears" icon="network-wired">
-    Holepunch's HyperDHT gives each participant an optional P2P node (`/v1/peers`) for peer discovery, per-trade topics, and direct offer broadcast — alongside, not instead of, the node's HTTP and WebSocket APIs.
+    Holepunch's HyperDHT provides optional participant-scoped peer discovery, per-trade topics and offer announcements. Transport startup can fall back to WebSocket Relay, which does not supply DHT topics. These paths complement the HTTP and trade WebSocket APIs. See [Peers](/api/peers).
   </Card>
 
   <Card title="QVAC" icon="microchip-ai">
