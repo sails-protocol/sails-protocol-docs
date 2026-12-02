@@ -63,10 +63,11 @@ You don't need to send the dispute ID to your counterparty — they find it on t
 ```typescript
 await client.settlement.submitDisputeEvidence(dispute.id, {
   type: 'payment_receipt',
-  evidenceReferenceId: storedEvidence.id, // or uri / note
-  idempotencyKey: 'receipt-1',            // safe to retry
-});
+  note: 'Payment receipt reference reviewed by the participant',
+}, 'receipt-1'); // reuse only for the same logical submission
 ```
+
+The repository SDK accepts `type`, `uri` and `note` in the descriptor, with the idempotency key as a separate third argument. For an `evidenceReferenceId`, consult the REST contract in [Settlement](/api/settlement); the current typed SDK descriptor does not declare that field.
 
 Each submission moves the dispute to `EVIDENCE_SUBMITTED`. With automated resolution enabled, it can also trigger a new automated proposal.
 
@@ -108,7 +109,7 @@ A ruling without a valid signature from the assigned arbiter's registered key is
 const { dispute: appealed, appealFeeRequired } = await client.settlement.appealDispute(dispute.id);
 ```
 
-Appeals exist only when the node runs `ARBITRATION_MODE=market`. They reopen a `RESOLVED` dispute (`APPEALED`) for a larger, reputation-weighted panel. The appeal fee is refunded or forfeited once the panel rules. In market mode, anyone can become an arbiter by registering collateral with `arbitration.register()`.
+Appeals exist only when the node runs `ARBITRATION_MODE=market`. They reopen a `RESOLVED` dispute (`APPEALED`) for a larger, reputation-weighted panel. The returned `appealFeeRequired` is informational: the appeal call records the fee obligation but does not itself collect payment. Do not infer an actual transfer, refund or forfeiture from this response alone. In market mode, anyone can become an arbiter by registering collateral with `arbitration.register()`.
 
 ## Expired escrows
 
