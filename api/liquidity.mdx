@@ -61,11 +61,11 @@ Retrieve a paginated list of active offers filtered by asset and side, with opti
 </ResponseField>
 
 <ResponseField name="total" type="integer">
-  Total number of matching offers (for pagination).
+  Count of matching offers reported by available providers whose count queries succeed; not a guarantee of complete network coverage.
 </ResponseField>
 
 <ResponseField name="hasMore" type="boolean">
-  `true` if there are additional pages beyond the current `offset + limit`.
+  Computed as `offset + limit < total`. The internal provider fetch is capped at 500 candidates per side and query; deep offsets may therefore return a short or empty page even when `hasMore` is true. Do not treat this flag as a guarantee of retrievable results.
 </ResponseField>
 
 <CodeGroup>
@@ -264,7 +264,7 @@ curl https://your-node.example.com/v1/liquidity/offers/offer_abc123
 
 **`GET /v1/liquidity/offers/:asset/book`**
 
-Retrieve the current order book for a specific asset — all active bids (BUY offers) and asks (SELL offers), plus the current spread.
+Retrieve a bounded order-book snapshot for a specific asset: up to 10 bids and 10 asks using default discovery pagination, plus the displayed spread. This is not the full order book.
 
 ### Path Parameters
 
@@ -279,11 +279,11 @@ Retrieve the current order book for a specific asset — all active bids (BUY of
 </ResponseField>
 
 <ResponseField name="bids" type="array">
-  Active BUY offers, ordered by price descending (highest bid first). Each entry is an offer summary object.
+  Up to 10 active BUY offers, ordered by price descending (highest bid first). Each entry is an offer summary object.
 </ResponseField>
 
 <ResponseField name="asks" type="array">
-  Active SELL offers, ordered by price ascending (lowest ask first). Each entry is an offer summary object.
+  Up to 10 active SELL offers, ordered by price ascending (lowest ask first). Each entry is an offer summary object.
 </ResponseField>
 
 <ResponseField name="spread" type="string">
@@ -486,7 +486,7 @@ curl -X POST https://your-node.example.com/v1/liquidity/match \
 ```
 </CodeGroup>
 
-The response is the best matching offer summary, or `null` if no offer satisfies the given asset, side, and amount.
+The router returns the first available provider's matching offer summary; the current internal provider selects by price within the requested amount bounds. A `null` result can also reflect a provider failure and does not prove global absence of liquidity.
 
 <Tip>
   Review the matched offer, counterparty and applicable rail restrictions; obtain user approval before opening a trade using its `id` as `offerId`. See [Trades](/api/trades) for the next step.
