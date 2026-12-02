@@ -4,7 +4,7 @@ sidebarTitle: "Liquidity"
 description: "REST endpoints for publishing sell/buy offers, discovering available offers, querying the order book, and matching offers to trade intents."
 ---
 
-The OpenLiquidity API is Sails Protocol's discovery layer. It lets you publish offers to the network, browse what other participants are willing to trade, inspect the order book for a specific asset, and find the best counterparty match for a given trade intent. The reference node exposes its configured liquidity providers and internal order book. Discovery itself does not custody funds; cross-operator liquidity portability and global order-book coverage are separate properties that require evidence. All monetary values (prices, amounts) are submitted and returned as **decimal strings** to preserve precision across all languages and runtimes (RFC-009).
+The OpenLiquidity API is Sails Protocol's discovery layer. It lets you publish offers to the network, browse what other participants are willing to trade, inspect the order book for a specific asset, and find the best counterparty match for a given trade intent. The reviewed reference node registers only its internal order-book provider. The provider interface does not establish live external-provider integration. Discovery itself does not custody funds; cross-operator liquidity portability and global order-book coverage are separate properties that require evidence. All monetary values (prices, amounts) are submitted and returned as **decimal strings** to preserve precision across all languages and runtimes (RFC-009).
 
 <Note>
   Authenticated endpoints require a `Bearer` session token in the `Authorization` header. Obtain one via `POST /v1/identity/authenticate` (see [Identity](/api/identity)).
@@ -211,7 +211,7 @@ curl -X POST https://your-node.example.com/v1/liquidity/offers \
 
 **`GET /v1/liquidity/offers/:id`**
 
-Retrieve a single offer by its ID, including the owner's public identity (`id`, `publicKey`, `displayName`, `peerId`, `verified`) and trade stats (`reputationScore`, `totalTrades`, `disputeCount`). No session required. Private fields such as `paymentDetails` are never included. Use this before opening a trade to review your counterparty.
+Retrieve a single internal offer by its ID. The public response contains a `seller` object with the offer owner's public identity (`id`, `publicKey`, `displayName`, `peerId`, `verified`) and node-local statistics (`reputationScore`, `totalTrades`, `disputeRate`). The field name `seller` is used for the offer owner even for BUY offers. No session required. Private fields such as `paymentDetails` are excluded; the public response also does not expose `userId` or raw `disputeCount`.
 
 ### Path Parameters
 
@@ -236,13 +236,19 @@ curl https://your-node.example.com/v1/liquidity/offers/offer_abc123
     "maxAmount": "1.0",
     "paymentMethod": "PIX",
     "status": "ACTIVE",
-    "userId": "part_xyz",
+    "priceBrl": null,
+    "network": null,
+    "description": null,
     "createdAt": "2025-01-15T10:00:00Z",
-    "user": {
+    "updatedAt": "2025-01-15T10:00:00Z",
+    "seller": {
       "id": "part_xyz",
+      "publicKey": "example-public-key",
       "displayName": "bob_liquidity",
-      "reputationScore": 4.8,
+      "peerId": null,
+      "reputationScore": 120,
       "totalTrades": 134,
+      "disputeRate": 0,
       "verified": true
     }
   }
