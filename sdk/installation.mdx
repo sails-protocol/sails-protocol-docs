@@ -44,7 +44,7 @@ pnpm add @satsails/sdk-react @tanstack/react-query
 
 ## Use the Integration Starter
 
-For new projects, the `sails-integration-starter` is the fastest path to a working integration. It is a standalone Next.js boilerplate that pulls both packages from the public npm registry — no monorepo required — and wires them together with a pre-configured `SailsClient` singleton, React provider setup, and two runnable example scripts.
+The `sails-integration-starter` is a standalone Next.js integration example with a pre-configured `SailsClient` singleton, React provider setup and two example scripts. It declares SDK package dependencies; verify the requested versions are available in the registry before installing. The canonical in-repository starting point is [examples/simple-wallet](https://github.com/sails-protocol/Sails-Protocol/tree/a125c10da22115fe76f0d7604369b0c1402e4454/examples/simple-wallet).
 
 <Steps>
   <Step title="Clone and install">
@@ -76,12 +76,12 @@ The starter also ships two standalone scripts that run complete protocol flows e
 | `npm run example:escrow-with-arbitration` | Same setup, but the buyer raises a dispute and a Trusted Arbitrator resolves it (RFC-007 D4) |
 
 <Note>
-  The example scripts use the node's default `MOCK` escrow type, not `MULTISIG`. Real `MULTISIG` is genuinely non-custodial and requires on-chain funding that a script cannot automate. Read each script's header comment before running it.
+  The example scripts exercise the local `MOCK` default, not real-value settlement. `MOCK` is development-only and refused in production. Bitcoin `MULTISIG` uses a 2-of-3 PSBT signing flow with participant-held keys and a node-held arbiter key; the historical testnet and micro-value mainnet evidence does not establish production authorization or homologation. Read each script's header and [provider eligibility](/concepts/settlement) before changing escrow type.
 </Note>
 
 ## Configure the Base URL
 
-`SailsClient` accepts a `baseUrl` at construction time. The integration starter reads it from an environment variable so you can point the same code at a local node, a staging node, or production without rebuilding.
+`SailsClient` accepts a `baseUrl` at construction time. The integration starter reads its base URL from environment configuration. Verify whether the value is embedded at build time (notably `NEXT_PUBLIC_` variables) or read at runtime in your deployment. Selecting a node URL does not establish production authorization.
 
 Set the variable in your `.env` file:
 
