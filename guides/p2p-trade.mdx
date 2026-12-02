@@ -49,7 +49,8 @@ if (!chosen) throw new Error('No matching offer');
 
 // Check the counterparty before trading.
 const detail = await buyer.liquidity.getOffer(chosen.id);
-const trust = await buyer.reputation.get(detail.user.id);
+// The REST public offer detail uses seller.id for the offer owner.
+const trust = await buyer.reputation.get(detail.seller.id);
 
 const trade = await buyer.openp2p.trade(chosen.id, '0.01');
 ```
