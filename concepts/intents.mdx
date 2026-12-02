@@ -91,13 +91,13 @@ const intent = await client.createIntent('TradeIntent', sellPayload);
 
 ## Cancelling an Intent
 
-You can cancel an active Intent at any time before it reaches the `COMMITTED` state. Once an escrow is locked, use the dispute flow instead.
+Cancellation is subject to the current Intent state and ownership. Since PR #651, an Intent referenced by an Offer or Trade cannot be cancelled directly: `cancelIntent()` returns `409 INTENT_BOUND`. Use the applicable offer or trade status operation instead; once escrow governs the outcome, use the applicable dispute or recovery flow. Unknown intents return `404`, and attempts to cancel another participant's Intent return `403`.
 
 ```typescript
 await client.cancelIntent(intent.id);
 ```
 
-Cancelling by mutual agreement always produces a `NEUTRAL` reputation outcome for both parties — a cancellation can never automatically generate a negative reputation impact on your counterparty.
+Do not infer mutual consent, a refund or a settlement outcome from cancellation alone. See [trade status](/api/trades).
 
 <Tip>
   Use `agents.generateTradeIntent()` to draft an Intent payload from a plain-language goal — for example, "buy some BTC for around \$500." It's a single model call that returns a draft for you to review before calling `createIntent()`. See the [AI Agents guide](/guides/ai-agents).

@@ -136,7 +136,8 @@ channel.onMessage((msg) => console.log(msg.content));
 | --- | --- |
 | `trade(offerId, amount, idempotencyKey?)` | `Trade` (session) |
 | `getTrades({ limit?, offset? }?)` | Your trades, paginated (session) |
-| `getTrade(tradeId)` / `getTradeByIntent(intentId)` | `Trade` (session, party only) |
+| `getTrade(tradeId)` | `Trade` (session, party only) |
+| `getTradeByIntent(intentId)` | `Trade` (session); caller-scoped, `404` for non-party or unknown Intent, `409 AMBIGUOUS_INTENT` for multiple caller-visible matches on an Offer's Intent |
 | `updateTradeStatus(tradeId, status)` | `Trade` (session) — `ACTIVE` or `CANCELLED` |
 | `getMessages(tradeId, { limit?, offset? }?)` | `{ items, total, hasMore, nextOffset }` (session, trade party; default limit 50) |
 | `chat(tradeId, options?)` | `WebSocketChannel` — `onMessage`, `onEvent`, `send`, `leave`, `close`, `onConnectionStateChange` (`'open'`, `'reconnecting'`, `'closed'`) |
@@ -304,7 +305,7 @@ const proposal = await client.proposeTrade(intent.id, '0.001');
 | Method | Returns / notes |
 | --- | --- |
 | `createIntent('TradeIntent', payload, agentId?)` | `Intent` — requires the `trade-coordination` capability where enforced |
-| `cancelIntent(intentId)` | — |
+| `cancelIntent(intentId)` | —; `409 INTENT_BOUND` if an Offer or Trade references the Intent; use the appropriate offer or trade operation instead |
 | `proposeTrade(intentId, amount)` | `TradeProposal \| null` — a matching offer within your limits; never opens a trade itself |
 | `proposeTradeOutcome(intentId, amount)` | Additive. `{ proposal, counterProposal }` — `counterProposal` suggests your own price bound when only price missed |
 | `submitProof(intentId, proof)` | `Proof` |

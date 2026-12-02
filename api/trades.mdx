@@ -94,7 +94,7 @@ Returns the trade with its escrow, messages, and originating offer. Returns `403
 
 **`GET /v1/openp2p/trades/by-intent/:intentId`**
 
-Returns the trade created from an intent (see [Intents](/concepts/intents)). Buyer or seller only.
+Resolves a trade's own `tradeIntentId` for either trade party. An Offer's Intent resolves to the caller's only trade on that offer; if the caller has several, returns `409 AMBIGUOUS_INTENT` with `details.tradeIds` containing only the caller's trades. Unknown intents and non-party lookups return `404`. Use the trade's own `tradeIntentId` to avoid ambiguity. See [Intents](/concepts/intents).
 
 ---
 
@@ -164,6 +164,7 @@ Only a party to the trade can read its messages. The default page size is 50 and
 | `AUTH_ERROR` | 401 | Missing or expired session |
 | `FORBIDDEN` | 403 | You're not a party to this trade |
 | `NOT_FOUND` | 404 | The trade, offer, or intent doesn't exist |
+| `AMBIGUOUS_INTENT` | 409 | Multiple caller-visible trades match an Offer's Intent; select the intended trade explicitly |
 | `RAIL_CLOSED` | 409 | New trade admission is refused for a closed Day 0 rail |
 | `IDEMPOTENCY_OUTCOME_UNKNOWN` | 409 | Earlier creation outcome is not established; reconcile before retrying |
 | `RATE_LIMIT_EXCEEDED` | 429 | Too many requests |
