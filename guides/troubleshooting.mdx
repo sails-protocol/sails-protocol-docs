@@ -20,6 +20,10 @@ Use the base URL of your configured node. If readiness fails, inspect the local 
 | --- | --- |
 | Authentication failure | Follow the [challenge-response flow](/api/authentication) and check the session. |
 | HTTP 409 with `RAIL_CLOSED` | The rail is closed to new admissions. Do not retry to bypass the restriction. |
+| HTTP 409 with `IDEMPOTENCY_OUTCOME_UNKNOWN` | Reconcile the earlier creation attempt before issuing another trade request. Do not generate a new key merely to bypass an unknown outcome. |
+| HTTP 409 with `INTENT_BOUND` | An Offer or Trade references the Intent; use the applicable offer or trade operation rather than cancelling the Intent directly. |
+| HTTP 409 with `AMBIGUOUS_INTENT` | Select the intended caller-visible trade and use its own `tradeIntentId`. Do not guess from an Offer's Intent. See [Trades](/api/trades). |
+| HTTP 409 with `CONFLICT` on a peer topic or broadcast route | Inspect the selected transport and Pears registry status. WebSocket Relay fallback does not provide DHT topics. See [Peers](/api/peers). |
 | Escrow lifecycle conflict | Read current escrow state and consult [Settlement](/api/settlement) before acting. |
 | HTTP 429 | Respect rate limits and Retry-After where supplied. |
 | Unexpected settlement outcome | Reconcile recorded state and provider observations before attempting another economic action. |
@@ -29,6 +33,12 @@ Use the base URL of your configured node. If readiness fails, inspect the local 
 The SDK automatically retries eligible GET failures. POST, PATCH and DELETE are not automatically retried. Check the [SDK reference](/sdk/client) and use idempotency keys where supported.
 
 A successful MOCK flow does not establish real-rail readiness. Consult [provider eligibility](/concepts/settlement) before changing settlement type.
+
+## Diagnose interrupted communication
+
+A connected trade WebSocket does not prove successful subscription or complete message delivery. Handle server errors, request a fresh ticket on reconnect, reconcile durable trade state and use paginated message history where needed. See [WebSocket](/api/websocket).
+
+A peer broadcast's `deliveredTo` counts local socket writes, not remote acknowledgements. Check the HTTP offer book independently if persistent publication is required.
 
 ## Report an issue
 
