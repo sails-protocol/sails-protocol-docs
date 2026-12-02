@@ -114,6 +114,10 @@ await client.identity.authenticateWithWallet(publicKeyHex, myAdapter);
   `identity.createWithPublicKey()` is deprecated: nodes now require proof of possession at registration, which a bare public key can't provide.
 </Warning>
 
+## Transaction authorization boundary
+
+Wallet-backed identity authentication does not authorize a settlement transaction. Verify the expected economic outcome and transaction contents before signing. For Bitcoin MULTISIG, the repository SDK's fee-aware verification is a separate operation, not an automatic property of the signing helper. See the [SDK reference](/sdk/client) for its current scope and outstanding activation obligations.
+
 ## Capability grants
 
 Where capability enforcement applies, obtain informed consent before issuing the relevant grants. The helper below can issue both canonical grants; do not use it to silently recreate a revoked permission.
