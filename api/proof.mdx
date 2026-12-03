@@ -12,21 +12,26 @@ OpenProof records claims, evidence and verification verdicts. A receipt or hash 
 
 ```mermaid
 flowchart TD
-    A[Participant asserts claim] --> B[Claim record]
-    B --> C[Submit proof and evidence]
+    A[Participant assertion] --> B[Claim record]
+    B --> C[Proof and evidence payload]
     C --> D[Verification verdict]
-    C --> E[Signed media digest]
-    E --> F[Optional calendar submission]
-    F --> G[Pending proof - external verification required]
-    B --> G[Evidence bundle]
-    D --> G
-    E --> G
-    F --> G
-    G --> H[Dispute review]
-    I[Independent payment checks] --> H
+    C --> E[Optional media attachment]
+    E --> F[Verify signature over media digest]
+    F --> G[Configured evidence storage]
+    G --> H[Signed EvidenceReference]
+    H --> I[Optional calendar submission]
+    I --> J[Pending anchor proof]
+    B --> K[Evidence bundle]
+    C --> K
+    D --> K
+    H --> K
+    J --> K
+    K --> L[Dispute review]
+    M[Independent payment checks] --> L
+    J --> N[External timestamp verification]
 ```
 
-The evidence path supports integrity and attribution checks. Independent payment checks remain separate: neither the verdict nor the timestamp alone establishes receipt or finality.
+The evidence path supports integrity and attribution checks. The media storage branch and optional timestamp branch are separate from the claim and verdict. A pending anchor is not a confirmed timestamp. Independent payment checks remain separate: neither the verdict nor the timestamp alone establishes receipt or finality.
 
 ## POST /v1/proof/claims
 
@@ -162,7 +167,7 @@ Submit a verification verdict for a proof. This records whether you — as a tra
 
 ## POST /v1/proof/proofs/:id/evidence
 
-Attach a media file to an existing proof as a signed `EvidenceReference`. The media bytes are stored through the node's configured evidence storage provider and never inline in the protocol record. The reference implementation includes a local-filesystem provider and an S3-compatible provider adapter. The adapter's implementation and contract tests do not establish that a live bucket has been provisioned or validated. Cross-instance access, restart and redeploy durability, backup and recovery still require live operational evidence; see the [EvidenceProvider production gate](https://github.com/sails-protocol/Sails-Protocol/issues/265). Do not treat the existence of the adapter as proof of a production-ready storage deployment. OpenProof stores only a signed, hashed reference pointer. The node checks the signature over the media digest against the authenticated participant's registered key. This attributes the submission to that key; it does not establish the authenticity of the depicted event.
+Attach a media file to an existing proof as a signed `EvidenceReference`. The media bytes are stored through the node's configured evidence storage provider and never inline in the protocol record. The reference implementation includes a local-filesystem provider (development/reference only) and an S3-compatible provider adapter. The adapter's implementation and contract tests do not establish that a live bucket has been provisioned or validated. Cross-instance access, restart and redeploy durability, backup and recovery still require live operational evidence; see the [EvidenceProvider production gate](https://github.com/sails-protocol/Sails-Protocol/issues/265). Do not treat the existence of the adapter as proof of a production-ready storage deployment. OpenProof stores only a signed, hashed reference pointer. The node checks the signature over the media digest against the authenticated participant's registered key. This attributes the submission to that key; it does not establish the authenticity of the depicted event.
 
 ### Path Parameters
 
@@ -173,7 +178,7 @@ Attach a media file to an existing proof as a signed `EvidenceReference`. The me
 ### Request Body
 
 <ParamField body="mediaBase64" type="string" required>
-  The raw media file, base64-encoded in a JSON request. The reference server enforces a global HTTP request-body limit of 1 MiB. Base64 and JSON add overhead, so the effective raw-media ceiling is lower than 1 MiB. The repository SDK does not implement chunked or streaming upload; large video payloads are not supported by this endpoint.
+  The raw media file, base64-encoded in a JSON request. The reference server enforces a global HTTP request-body limit of 1 MiB. Base64 and JSON add overhead, so the effective raw-media ceiling is lower than 1 MiB. The repository SDK does not implement chunked or streaming upload; large video payloads are not supported by this endpoint. The global body limit is not an evidence-specific storage quota or upload retry guarantee. Evidence-specific idempotency, rate limiting, per-user/per-trade quotas, orphan cleanup and storage-exhaustion controls remain production blockers tracked in [Issue #267](https://github.com/sails-protocol/Sails-Protocol/issues/267).
 </ParamField>
 
 <ParamField body="mimeType" type="string" required>
@@ -201,7 +206,7 @@ Attach a media file to an existing proof as a signed `EvidenceReference`. The me
   "evidenceReferenceId": "evref_001",
   "proofId": "proof_001",
   "hash": "sha256:e3b0c44298fc1c149afb...",
-  "mimeType": "image/png",
+  "mimeType": "image",
   "createdAt": "2025-01-15T10:02:00Z"
 }
 ```
