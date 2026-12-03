@@ -179,6 +179,8 @@ const { complete } = await client.settlement.submitTransactionSignature(escrow.i
 | `release(escrowId, toAddress?)` / `refund(escrowId)` | `Escrow` — direct-call providers only. `toAddress` is ignored: payouts go to the registered address. |
 | `initiateRelease(escrowId, toAddress?)` / `initiateRefund(escrowId)` | `EscrowPendingTransaction` — `kind`, `requiredSigners`, `unsignedPsbtBase64`. `toAddress` is ignored. |
 | `submitTransactionSignature(escrowId, signedPsbtBase64, pendingTransactionId?)` | `{ complete }` — pass the verified round ID to bind the submission to its generation |
+| `cancelPendingTransaction(escrowId, pendingTransactionId)` | `{ outcome, pendingTransactionId, retirementId?, note? }` — seller-only retirement of an incomplete cooperative MULTISIG round; not cryptographic revocation |
+| `getPendingTransaction(escrowId)` | `EscrowPendingTransaction` — authenticated trade party or assigned arbiter; partial signatures are stripped from the HTTP response |
 | `getPendingTransaction(escrowId)` | `EscrowPendingTransaction` (session, party or arbiter); throws `SailsNotFoundError` when none |
 | `approveRelease(escrowId)` / `getReleaseApprovals(escrowId)` | Two-person approval (session) |
 | `dispute(escrowId, reason, evidence?)` | `Dispute` (session) |
