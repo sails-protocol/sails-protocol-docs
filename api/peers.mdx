@@ -21,6 +21,23 @@ The Peers API manages participant-scoped transport in the reference node. Pears 
 
 ---
 
+## Transport selection and evidence
+
+```mermaid
+flowchart TD
+    A[Authenticated transport start] --> B[Attempt Pears]
+    B -->|Success before timeout| C[Pears selected]
+    B -->|Failure or timeout| D[Attempt WebSocket Relay]
+    D -->|Success| E[Relay selected]
+    D -->|Failure| F[Start fails]
+    C --> G[Inspect active Pears registry for topic operations]
+    E --> H[Relay connectivity; no DHT topic membership]
+    G --> I[Local write count is not remote receipt]
+    J[HTTP offer book] --> K[Independent persistent discovery]
+```
+
+Selection is participant-scoped. The fallback timeout races the primary startup promise; it does not by itself prove cancellation of a late primary start. Do not equate the selected transport with the Pears registry status. See [transport provider](https://github.com/sails-protocol/Sails-Protocol/blob/main/src/infrastructure/p2p/transport-provider.ts).
+
 ## Start your node
 
 **`POST /v1/peers/start`**
