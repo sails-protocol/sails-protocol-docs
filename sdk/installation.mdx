@@ -26,7 +26,7 @@ pnpm add @satsails/p2p-trading-sdk
 
 ## Install the React SDK
 
-If you are building a Next.js or React application, install `@satsails/sdk-react` alongside `@tanstack/react-query`, which powers its caching and background-refetch behavior. The React SDK requires React 19 and TanStack Query 5.
+If you are building a Next.js or React application, install `@satsails/sdk-react` alongside `@tanstack/react-query`, which powers its caching and background-refetch behavior. The current repository React SDK declares React 19, React DOM 19 and TanStack Query 5 peer dependencies.
 
 <CodeGroup>
 ```bash npm
@@ -99,17 +99,17 @@ const client = new SailsClient({
 });
 ```
 
-For server-side scripts or Node.js environments, the starter also reads `SAILS_BASE_URL` (without the `NEXT_PUBLIC_` prefix), so the same singleton works in both contexts.
+For server-side scripts or Node.js environments, the starter also reads `SAILS_BASE_URL` (without the `NEXT_PUBLIC_` prefix), but a session-bearing singleton must not be shared across independent server requests or users.
 
 <Tip>
-  The integration starter's `src/sails-integration/client.ts` exports a lazy singleton `getSailsClient()` that handles both `NEXT_PUBLIC_SAILS_BASE_URL` and `SAILS_BASE_URL` automatically. Copy that pattern into your own project to avoid constructing a second client by accident.
+  The integration starter's `src/sails-integration/client.ts` exports a lazy singleton `getSailsClient()` that handles both `NEXT_PUBLIC_SAILS_BASE_URL` and `SAILS_BASE_URL` automatically. Use that pattern only within a single authenticated application context. Isolate private query caches and clients per user/session boundary.
 </Tip>
 
 ## TypeScript Configuration
 
 The SDK ships with complete TypeScript types generated from the source. No `@types/` package is needed.
 
-- **Minimum TypeScript version:** 5.0
+- **Repository development TypeScript:** 5.9.x (a minimum consumer compiler version is not established by the package manifest)
 - **Recommended:** enable `strict: true` in your `tsconfig.json`
 
 ```json
