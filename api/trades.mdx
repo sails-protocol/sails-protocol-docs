@@ -35,7 +35,22 @@ Once you've found an offer through [Liquidity](/api/liquidity), the OpenP2P modu
   Optional (up to 200 characters). Generate one key per logical trade-creation attempt and reuse it only with the same request. A known completed replay returns the original trade; conflicting payloads or an unknown prior outcome are rejected. Reconcile before attempting a new trade.
 </ParamField>
 
-Returns `201` with the new trade. You become the counterparty to the offer's owner.
+Returns `201` with the new trade. You become the counterparty to the offer's owner. The current admission transaction revalidates the local offer and commits the trade, its separate Intent, negotiation opening and durable events together with the idempotency claim when supplied. Post-commit event delivery is a separate concern; a failed dispatch does not undo admission. This does not establish payment-account limit enforcement or global capacity reservation.
+
+```mermaid
+flowchart TD
+    A[Trade request] --> B{Existing idempotency claim?}
+    B -->|Known matching result| C[Return original trade]
+    B -->|Conflicting or unresolved| D[Reject and reconcile]
+    B -->|No claim| E[Admission transaction]
+    E --> F[Revalidate offer and rail and amount]
+    F --> G[Commit trade intent and negotiation and durable events]
+    G --> H[Return committed trade]
+    G --> I[Separate post-commit event dispatch]
+    H --> J[Separate escrow lifecycle]
+```
+
+The diagram describes successful admission and replay, not a settlement guarantee. A failed transaction rolls back admission. See [trade service](https://github.com/sails-protocol/Sails-Protocol/blob/main/src/modules/open-p2p/trade.service.ts).
 
 <CodeGroup>
 ```bash Request
