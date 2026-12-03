@@ -443,6 +443,23 @@ The reference node includes an owner-signed capacity declaration route, separate
 
 The signed declaration binds the logical Offer ID, owner public key, asset, positive `capacityTotal` (exactly eight fractional digits), strictly increasing integer `capacityRevision`, network ID and UTC `issuedAt` with milliseconds. The body includes these fields except the logical Offer ID, which is supplied in the path, plus the signature. The reference implementation validates the `sails-offer-capacity-v1` signature and persists the declaration; the response data contains `capacityRevision` and `capacityTotal`.
 
+```mermaid
+flowchart TD
+    A[Owner-signed capacity declaration] --> B{Signature and network valid?}
+    B -->|No| R[Reject declaration]
+    B -->|Yes| C{Session belongs to owner key?}
+    C -->|No| R
+    C -->|Yes| D{Logical Offer resolved and asset matches?}
+    D -->|No| R
+    D -->|Yes| E[Transaction and capacity row lock]
+    E --> F{Revision greater than stored revision?}
+    F -->|No| R
+    F -->|Yes| G[Persist declaration and signature]
+    G --> H[Return capacity revision and total]
+```
+
+The diagram represents the declaration path in the inspected implementation, not the complete reservation or settlement lifecycle. A successful declaration does not prove funding or available capacity for a particular trade.
+
 This route is repository implementation evidence, not approval of production capacity reservation, funding, or cross-node admission. The current SDK liquidity module does not expose a dedicated declaration helper. Do not confuse a local Offer ID with the signed logical Offer ID.
 
 ---
