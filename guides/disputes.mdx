@@ -36,11 +36,34 @@ flowchart TD
     G -->|No| H[Reject ruling]
     G -->|Yes| I[Provider-specific execution]
     I --> J{Required execution conditions met?}
-    J -->|No| K[Pending or failed execution]
+    J -->|No| K[Pending, uncertain or failed execution]
     J -->|Yes| L[Check resulting escrow and provider outcome]
 ```
 
 This conceptual flow separates authority from fund movement. It does not imply every rail supports each disposition or that recovery is guaranteed. Appeal eligibility and recovery are subject to their own rules.
+
+## MULTISIG: from ruling to economic execution
+
+```mermaid
+flowchart TD
+    A["Signed ruling"] --> B["Verify current authority and attribution"]
+    B --> C["Commit ruling and semantic record"]
+    C --> D["Read durable outcome and destination snapshot"]
+    D --> E{"Dispatch eligible?"}
+    E -->|No| F["Block dispatch; inspect durable state"]
+    E -->|Yes| G["Prepare provider transaction"]
+    G --> H{"Translation matches authorized outcome?"}
+    H -->|No| I["Reject translation"]
+    H -->|Yes| J["Collect required signature and recheck authority"]
+    J --> K["Attempt execution under applicable gates"]
+    K --> L["Reconcile provider evidence separately"]
+```
+
+This is the Core-authoritative MULTISIG disputed-settlement slice, not a claim that all providers use the same path. A signed decision, its economic outcome, destination snapshot, dispatch eligibility and observed execution are distinct. The durable ruling record is not proof that funds moved. See [dispute outcome](https://github.com/sails-protocol/Sails-Protocol/blob/main/src/modules/open-settlement/dispute-outcome.ts) and [dispatch eligibility](https://github.com/sails-protocol/Sails-Protocol/blob/main/src/modules/open-settlement/dispute-dispatch.ts).
+
+### Recovery of an interrupted translation
+
+The internal reconciliation sweep covers eligible MULTISIG pending rounds associated with a resolved dispute, not arbitrary settlement retries. It skips young rounds and rounds with collected signatures. For eligible older unsigned rounds, it checks the durable outcome and repeats the deterministic translation guard. Passing rounds are retained; failed translations or missing outcomes may be removed only after checking the exact round still has no signatures under the escrow lock. This is not an API for deleting signed rounds or recovering funds. See [pending reconciliation](https://github.com/sails-protocol/Sails-Protocol/blob/main/src/modules/open-settlement/dispute-pending-reconciliation.ts) and [Issue #244](https://github.com/sails-protocol/Sails-Protocol/issues/244).
 
 ## Open a dispute
 
@@ -109,7 +132,7 @@ A ruling without a valid signature from the assigned arbiter's registered key is
 const { dispute: appealed, appealFeeRequired } = await client.settlement.appealDispute(dispute.id);
 ```
 
-Appeals exist only when the node runs `ARBITRATION_MODE=market`. They reopen a `RESOLVED` dispute (`APPEALED`) for a larger, reputation-weighted panel. The returned `appealFeeRequired` is informational: the appeal call records the fee obligation but does not itself collect payment. Do not infer an actual transfer, refund or forfeiture from this response alone. In market mode, anyone can become an arbiter by registering collateral with `arbitration.register()`.
+Market arbitration is not production-eligible for Day 0. Appeals exist only when the node runs `ARBITRATION_MODE=market`. They reopen a `RESOLVED` dispute (`APPEALED`) for a larger, reputation-weighted panel. The returned `appealFeeRequired` is informational: the appeal call records the fee obligation but does not itself collect payment. Do not infer an actual transfer, refund or forfeiture from this response alone. In market mode, anyone can become an arbiter by registering collateral with `arbitration.register()`.
 
 ## Expired escrows
 
