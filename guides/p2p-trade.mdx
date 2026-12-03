@@ -20,6 +20,7 @@ await client.identity.authenticate(keypair);
 
 // Where capability enforcement applies, request the required grants
 // after obtaining the participant's consent.
+// await client.capabilities.ensureCanonicalGrants(participant.id);
 
 // Releases, refunds, and rulings pay your registered address for the asset.
 await client.settlement.setPayoutAddress({ asset: 'BTC', address: myBtcAddress });
@@ -52,8 +53,11 @@ const detail = await buyer.liquidity.getOffer(chosen.id);
 // The REST public offer detail uses seller.id for the offer owner.
 const trust = await buyer.reputation.get(detail.seller.id);
 
-const trade = await buyer.openp2p.trade(chosen.id, '0.01');
+// Review the offer and obtain explicit participant approval first.
+const trade = await buyer.openp2p.trade(chosen.id, '0.01', 'trade-example-1');
 ```
+
+Reuse the idempotency key only for the same logical request; reconcile unknown outcomes before creating another trade. A committed trade is not proof of escrow funding. The current payment-account trust limit is computed but not enforced as an economic admission limit (see [Issue #235](https://github.com/sails-protocol/Sails-Protocol/issues/235)).
 
 Prefer to describe what you want in plain language? See [AI Agents](/guides/ai-agents) for intent drafts and `proposeTrade()`.
 
@@ -107,7 +111,7 @@ For the MOCK walkthrough:
 await seller.settlement.release(escrow.id); // simulates release; no real funds
 ```
 
-Separate client-held-key validation flows use a signing round instead: `initiateRelease()`, then each required signer calls `submitTransactionSignature()` with their own signature. `complete: true` indicates completion of the signature collection/execution flow, not independent proof of broadcast or final chain confirmation across providers. Read the resulting escrow and verify the provider outcome before treating settlement as complete.
+Separate client-held-key validation flows use a signing round instead: `initiateRelease()`, then each required signer calls `submitTransactionSignature()` with their own signature and the exact verified pending round ID. `complete: true` indicates completion of the signature collection/execution flow, not independent proof of broadcast or final chain confirmation across providers. Read the resulting escrow and verify the provider outcome before treating settlement as complete.
 
 ## 7. Both: rate the trade
 
