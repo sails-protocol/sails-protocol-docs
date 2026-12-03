@@ -79,10 +79,11 @@ This guide runs a complete trade with the Sails P2P Trading SDK against a local 
       maxAmount: '100',
       paymentMethod: 'PIX',
       paymentDetails: 'seller-pix-key',
+      idempotencyKey: 'mock-offer-example-1',
     });
     ```
 
-    Amounts and prices are decimal strings. `paymentDetails` is never returned by the public offer endpoints.
+    Use these example keys only for this single logical run; for another independent run generate new keys. If a response is lost, reconcile the original request instead of blindly creating another offer or trade. Amounts and prices are decimal strings. `paymentDetails` is never returned by the public offer endpoints.
   </Step>
   <Step title="Discover it and open a trade">
     ```typescript
@@ -90,7 +91,8 @@ This guide runs a complete trade with the Sails P2P Trading SDK against a local 
     const chosen = offers.find((o) => o.id === offer.id);
     if (!chosen) throw new Error('Offer not found in discovery results');
     
-    const trade = await buyer.openp2p.trade(chosen.id, '10');
+    // Review the simulated terms before admitting the trade.
+    const trade = await buyer.openp2p.trade(chosen.id, '10', 'mock-trade-example-1');
     ```
   </Step>
   <Step title="Chat">
@@ -134,7 +136,7 @@ This guide runs a complete trade with the Sails P2P Trading SDK against a local 
 </Steps>
 
 <Tip>
-  If capability enforcement is enabled in your local environment, follow the consent and grant flow after authentication. The reference runtime is not approved for production. See [Capabilities](/api/capabilities).
+  If capability enforcement is enabled in your local environment, follow the consent and grant flow immediately after authentication and before publishing or admitting a trade. The reference runtime is not approved for production. See [Capabilities](/api/capabilities).
 </Tip>
 
 ## Next steps
