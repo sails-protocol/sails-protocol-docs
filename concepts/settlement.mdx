@@ -135,4 +135,6 @@ For existing `LIGHTNING_HODL` escrows, the SDK exposes `signEscrowArkTx()`; new 
 
 Reconciliation uses durable state and provider observations to determine what happened. Recovery guarantees depend on the rail and the available evidence; uncertain outcomes must not be treated as permission to retry a payment.
 
+For WDK, a recorded submitted transaction can be checked by receipt; an unknown submission without a hash blocks automatic resubmission. For existing Ark escrows and the Safe candidate, unresolved finalization requires manual review; bundler acceptance is not chain confirmation. For Bitcoin MULTISIG, reconcile the exact transaction against chain evidence rather than assuming an explorer error means failure. See the [provider-specific recovery diagram](/guides/escrow-lifecycle#recovery-and-uncertain-execution).
+
 See the [Escrow Lifecycle guide](/guides/escrow-lifecycle) for the full walkthrough and the [Settlement API](/api/settlement) for every endpoint.
