@@ -97,7 +97,7 @@ const pending = await client.settlement.initiateRelease(escrow.id);
 // 6. Independently verify the intended outcome, destination and applicable fees before signing.
 // Each required signer signs on their own device and submits it.
 const signed = signEscrowPsbt(pending.unsignedPsbtBase64, escrowKey.privateKey);
-const { complete } = await client.settlement.submitTransactionSignature(escrow.id, signed);
+const { complete } = await client.settlement.submitTransactionSignature(escrow.id, signed, pending.id);
 // Check complete, the resulting escrow and provider outcome separately; submission is not final chain confirmation.
 ```
 
@@ -120,7 +120,7 @@ import { signEscrowArkTx } from '@satsails/p2p-trading-sdk';
 
 const pending = await client.settlement.initiateRelease(escrow.id);
 const signed = await signEscrowArkTx(pending.unsignedPsbtBase64, escrowKey.privateKey);
-await client.settlement.submitTransactionSignature(escrow.id, signed);
+await client.settlement.submitTransactionSignature(escrow.id, signed, pending.id);
 ```
 
 ## SAFE_GUARD_EVM — candidate
