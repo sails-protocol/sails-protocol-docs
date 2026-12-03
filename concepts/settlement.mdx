@@ -61,13 +61,24 @@ This is a capability and eligibility map, not an automatic provider-selection al
 
 ## Lifecycle
 
-```text
-CREATED → FUNDS_LOCKED → PAYMENT_PENDING → COMPLETED
-               │                │
-               │                └→ DISPUTED → COMPLETED | REFUNDED | SPLIT
-               ├→ REFUNDED
-               └→ EXPIRED
+```mermaid
+flowchart TD
+    A[CREATED] --> B[FUNDS_LOCKED]
+    A --> F[REFUNDED]
+    B --> C[PAYMENT_PENDING]
+    B --> D[DISPUTED]
+    B --> F
+    B --> E[EXPIRED]
+    C --> G[COMPLETED]
+    C --> D
+    D --> G
+    D --> F
+    D --> H[SPLIT]
+    E --> D
+    E --> F
 ```
+
+The diagram shows the allowed escrow status transitions in [`VALID_TRANSITIONS`](https://github.com/sails-protocol/Sails-Protocol/blob/main/src/modules/open-settlement/escrow-lifecycle.ts), not automatic execution permissions. Each transition remains subject to applicable role, authority, provider and evidence checks. `EXPIRED` is not a terminal state or unilateral on-chain refund; `PAYMENT_PENDING` has no direct expiry transition. An escrow status is not independent proof of external finality.
 
 <Steps>
   <Step title="CREATED">
@@ -109,7 +120,7 @@ await client.settlement.submitKey(escrow.id, escrowKey.publicKeyHex);
 const pending = await client.settlement.initiateRelease(escrow.id);
 // Independently verify the expected outcome, destination and applicable fees first.
 const signed = signEscrowPsbt(pending.unsignedPsbtBase64, escrowKey.privateKey);
-const { complete } = await client.settlement.submitTransactionSignature(escrow.id, signed);
+const { complete } = await client.settlement.submitTransactionSignature(escrow.id, signed, pending.id);
 ```
 
 Check the resulting escrow and provider observations separately; `complete` is not independent proof of chain confirmation. The fee-aware verifier described in the [SDK reference](/sdk/client) is not automatically called by the signing helper.
