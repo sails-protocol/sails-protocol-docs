@@ -307,6 +307,10 @@ One address per `(participant, asset)`; registering again replaces it.
 
 A payment account is a hashed off-chain payment identity (for example a PIX key) that builds trust over time. Hash the raw identifier client-side with the SDK's `hashPaymentAccount()` — never send the raw value.
 
+<Warning>
+  The reference implementation computes the payment-account trust limit, but does not enforce that limit in trade/escrow economic execution. Issue [#235](https://github.com/sails-protocol/Sails-Protocol/issues/235) owns this production blocker. A displayed limit is not proof of enforced eligibility; do not treat this as a production safety control.
+</Warning>
+
 | Method | Path | Auth | Description |
 | --- | --- | --- | --- |
 | POST | `/v1/settlement/payment-accounts` | Session | Register `{ accountHash, paymentMethod }`. Idempotent for an existing hash. |
