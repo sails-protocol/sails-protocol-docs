@@ -131,6 +131,28 @@ For existing `LIGHTNING_HODL` escrows, the SDK exposes `signEscrowArkTx()`; new 
   Store your escrow private key yourself — the node never receives it. Loss of a key can prevent settlement. A dispute does not guarantee recovery: the required surviving keys, applicable authorization and provider-specific recovery path must still be available.
 </Warning>
 
+## Protocol fee: policy, collection and entitlement
+
+The Day 0 launch gate requires an explicitly activated 0.40% protocol fee policy; a zero-fee development default is not an acceptable production launch configuration. The economic direction is seller-pays, based on delivered value. This is a launch requirement, not a currently active charge.
+
+```mermaid
+flowchart TD
+    A["Explicit signed fee policy"] --> B["Verify pinned authority and rail eligibility"]
+    B --> C["Bind policy before economic commitment"]
+    C --> D["Fee obligation and applicable settlement"]
+    D --> E["Record broadcast evidence"]
+    E --> F{"Required collection confirmation observed?"}
+    F -->|No| G["Not collected revenue"]
+    F -->|Yes| H["Recognize collected fee"]
+    H --> I["Frozen distribution policy"]
+    I --> J["Entitlement ledger"]
+    J --> K["Separately authorized payout execution"]
+```
+
+This is the required economic evidence chain, not a claim of live activation. MULTISIG is the only rail with the reference atomic fee-collection implementation. The signed V2 policy verifier is implemented, but the pinned authority key list remains empty and fails closed pending the key ceremony. The 35/30/25/10 distribution target is not an active payout policy; entitlement accounting and actual payout are distinct. Provider/network fees are separate from the protocol fee. Bitcoin-specific collectability and break-even rules do not transfer to other rails.
+
+See the [Day 0 economic gate](https://github.com/sails-protocol/Sails-Protocol/issues/165), [economic architecture](https://github.com/sails-protocol/Sails-Protocol/blob/main/docs/PROTOCOL_ECONOMY.md) and [fee recognition](https://github.com/sails-protocol/Sails-Protocol/blob/main/src/modules/open-settlement/fee-collection-recognition.service.ts).
+
 ## Crash recovery
 
 Reconciliation uses durable state and provider observations to determine what happened. Recovery guarantees depend on the rail and the available evidence; uncertain outcomes must not be treated as permission to retry a payment.
