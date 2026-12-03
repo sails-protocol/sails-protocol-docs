@@ -28,15 +28,19 @@ flowchart TD
     D --> E{Participant approves?}
     E -->|No| F[Revise or stop]
     E -->|Yes| G[Record intent or publish offer]
-    G --> H[For trade intent: bounded matching]
-    H --> I[Review proposal and complete terms]
+    G --> O{Intent or offer?}
+    O -->|Offer| P[Published local offer; no trade opened]
+    O -->|Intent| H[Deterministic bounded matching]
+    H --> Q{Matching offer returned?}
+    Q -->|No| R[Counterproposal or no match; no admission]
+    Q -->|Yes| I[Review proposal and complete terms]
     I --> J{Explicit approval to open trade?}
     J -->|No| F
     J -->|Yes| K[Request trade admission]
     K --> L[Separate settlement authorization]
 ```
 
-This diagram shows the integration's human approval checkpoints, not a claim that model output can grant authority. Admission, capability checks and settlement restrictions remain independent.
+This diagram shows the integration's human approval checkpoints, not a claim that model output can grant authority. The proposal endpoint does not itself enforce an interactive human confirmation; the integrator must obtain approval before calling the separate trade-creation endpoint. A counterproposal reference is informational, not an admission token. Admission, capability checks and settlement restrictions remain independent.
 
 ## Draft a trade intent
 
@@ -45,7 +49,8 @@ const draft = await client.agents.generateTradeIntent('Buy 0.01 BTC using PIX, m
 // { asset: 'BTC', side: 'BUY', maxValue: '3500', minValue: '…', currency: 'BRL', fiatMethod: 'PIX' }
 
 // Review and adjust the draft with the user before recording the intent.
-const intent = await client.createIntent('TradeIntent', { ...draft, maxPriceUsd: '66000' });
+// After explicit approval of the reviewed draft and price bound:
+// const intent = await client.createIntent('TradeIntent', { ...draft, maxPriceUsd: '66000' });
 ```
 
 ## Find a matching offer for the intent
