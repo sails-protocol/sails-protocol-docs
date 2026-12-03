@@ -307,6 +307,20 @@ A payment account is a hashed off-chain payment identity (for example a PIX key)
 
 ---
 
+## Withdraw a pending cooperative signing round
+
+**`POST /v1/settlement/escrow/:id/cancel-pending-transaction`** (session required)
+
+The seller may retire an exact, not-yet-fully-signed MULTISIG round by supplying its `pendingTransactionId` in the request body. The route derives the caller from the authenticated session; the arbiter cannot invoke seller cancellation. During a dispute, a round is replaced only by a valid ruling, not by this cancellation route.
+
+A successful result reports `outcome: CANCELLED` and the target round ID (with retirement metadata where returned). `GONE` means that exact round is already absent, retired, replaced or finalized. Treat retirement as withdrawal from the active signing flow, **not cryptographic revocation**: signatures already distributed remain valid for that exact transaction until its funding outpoint is spent by another transaction. Never represent cancellation as invalidating signatures already handed to participants.
+
+## Read the pending signing round
+
+**`GET /v1/settlement/escrow/:id/pending-transaction`** (session required)
+
+Only the trade's buyer, seller or assigned arbiter may read the pending round. The HTTP representation removes partial signatures from the returned PSBT and reports signer identities/timestamps as `signedBy`; it does not return other participants' partial signatures. This is sensitive financial data, not a public lookup.
+
 ## Errors
 
 | `error` | HTTP | When |

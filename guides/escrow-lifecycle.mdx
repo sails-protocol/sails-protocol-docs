@@ -150,6 +150,17 @@ flowchart TD
 
 This is an integrator's conceptual recovery checklist, not a new state machine or a guarantee of recoverability. Never retry a financial action merely because the prior response was lost. Bitcoin Gen-1 MULTISIG has no unilateral on-chain timelock recovery.
 
+## Retiring a pending signing round
+
+Only the seller can withdraw a cooperative MULTISIG round that is not fully signed. Pass the exact round ID; do not assume cancellation revokes signatures already shared:
+
+```typescript
+const result = await client.settlement.cancelPendingTransaction(escrowId, pending.id);
+// CANCELLED: this round was retired. GONE: it was already absent/retired/replaced/finalized.
+```
+
+Retirement removes that round from the active signing flow, but signatures already distributed remain valid for that exact transaction until its funding outpoint is spent by another transaction. The arbiter does not cancel a round; in a dispute, only a valid ruling replaces it.
+
 ## Checking status
 
 ```typescript
