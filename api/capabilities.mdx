@@ -28,6 +28,26 @@ flowchart TD
 
 This conceptual diagram describes capability enforcement when enabled, not a complete execution sequence. Listing a grant is not authorization; a matching grant alone does not authorize settlement, replace required signatures, or establish successful execution. Use valid timestamps and do not infer enforcement of arbitrary metadata.
 
+## Asynchronous settlement: revocation and recovery
+
+```mermaid
+flowchart TD
+    A["Gate A: validate original actor and scope"] --> B["Prepare pending operation"]
+    B --> C["Collect required signatures"]
+    C --> D{"Gate B: live matching grant for original actor?"}
+    D -->|No| E["Block execution; replacement grant may authorize unchanged operation"]
+    D -->|Yes| F["Durably commit operation-bound authorization"]
+    F --> G["Provider execution, subject to separate authority checks"]
+    G --> H{"External outcome known?"}
+    H -->|Yes| I["Record observed outcome"]
+    H -->|No| J["Reconcile same attempt; no blind resubmission"]
+    K["Revocation or expiry before commitment"] -.-> D
+    L["Revocation or expiry after commitment"] -.-> M["Does not erase committed authorization"]
+    M -.-> J
+```
+
+This diagram isolates the temporal capability boundary in [ADR-004](https://github.com/sails-protocol/Sails-Protocol/blob/main/docs/adr/ADR-004-capability-grant-temporal-authority.md). It is not a complete settlement state machine. Gate B uses the original initiating actor, not the final signer; its authorization commitment is serialized against revocation. Other authority, signature and provider checks remain independent. The diagram does not imply provider idempotency or production homologation.
+
 ## Canonical capabilities
 
 Only these (`capabilityName`, `scope`) pairs can be registered. Each scope is checked by a real gate in the node:
