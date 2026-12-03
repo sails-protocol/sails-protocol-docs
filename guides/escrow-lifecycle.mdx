@@ -161,6 +161,12 @@ const result = await client.settlement.cancelPendingTransaction(escrowId, pendin
 
 Retirement removes that round from the active signing flow, but signatures already distributed remain valid for that exact transaction until its funding outpoint is spent by another transaction. The arbiter does not cancel a round; in a dispute, only a valid ruling replaces it.
 
+## Required-party absence in MULTISIG disputes
+
+The reference Gen-1 Bitcoin MULTISIG script requires two of three keys and has no unilateral timelock exit. In the Sails disputed-round flow, the arbiter pre-signs the decided outcome; release and split require the buyer's signature, while refund requires the seller's signature. If that required party permanently loses its key, the decided outcome cannot be executed through Sails. Time passing does not authorize a substitute signer.
+
+The node operator holds the arbiter key. The script itself does not constrain transaction outputs; the disputed-round outcome restriction is a software and trust boundary, not an on-chain covenant. The read-only F32 indicator reports operational observations, not proof of absence or authority to spend.
+
 ## Checking status
 
 ```typescript

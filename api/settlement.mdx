@@ -321,6 +321,14 @@ A successful result reports `outcome: CANCELLED` and the target round ID (with r
 
 Only the trade's buyer, seller or assigned arbiter may read the pending round. The HTTP representation removes partial signatures from the returned PSBT and reports signer identities/timestamps as `signedBy`; it does not return other participants' partial signatures. This is sensitive financial data, not a public lookup.
 
+## Read-only party-absence signals (F32)
+
+**`GET /v1/settlement/escrow/:id/party-absence-signals`** requires an authenticated buyer, seller or assigned arbiter. This is a read-only operational indicator for MULTISIG disputes, not an authority to execute a settlement.
+
+Signal states are `OBSERVADO`, `NAO_OBSERVADO` and `DESCONHECIDO`. A missing signature is not proof of an unavailable participant, and failed or ambiguous observations must remain unknown. The application clock is operator-controlled; `sinceRulingMs` and `sinceCurrentRoundMs` are separate intervals. The database clock is context only. Chain observations may be unknown.
+
+The indicator never authorizes movement of funds or substitutes a required signature. See [Escrow Lifecycle](/guides/escrow-lifecycle) for the recovery limitation.
+
 ## Errors
 
 | `error` | HTTP | When |
