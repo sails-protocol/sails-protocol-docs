@@ -167,6 +167,23 @@ The reference Gen-1 Bitcoin MULTISIG script requires two of three keys and has n
 
 The node operator holds the arbiter key. The script itself does not constrain transaction outputs; the disputed-round outcome restriction is a software and trust boundary, not an on-chain covenant. The read-only F32 indicator reports operational observations, not proof of absence or authority to spend.
 
+```mermaid
+flowchart TD
+  A[Read dispute, ruling and current-generation round] --> B{S0 round and S7 ruling observed?}
+  B -->|No| U[DESCONHECIDO]
+  B -->|Yes| C[Read required signer signatures]
+  C --> D{Signature read succeeded?}
+  D -->|No| U
+  D -->|Yes| E{Required signature observed?}
+  E -->|Yes| S[ASSINATURA_OBSERVADA]
+  E -->|No| W[NAO_OBSERVADO: waiting signal only]
+  U --> N[No inference of absence; no funds authority]
+  W --> N
+  S --> N
+```
+
+The indicator is derived on read. It never authorizes movement of funds or replaces a required signature.
+
 ## Checking status
 
 ```typescript

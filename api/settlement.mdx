@@ -325,7 +325,7 @@ Only the trade's buyer, seller or assigned arbiter may read the pending round. T
 
 **`GET /v1/settlement/escrow/:id/party-absence-signals`** requires an authenticated buyer, seller or assigned arbiter. This is a read-only operational indicator for MULTISIG disputes, not an authority to execute a settlement.
 
-Signal states are `OBSERVADO`, `NAO_OBSERVADO` and `DESCONHECIDO`. A missing signature is not proof of an unavailable participant, and failed or ambiguous observations must remain unknown. The application clock is operator-controlled; `sinceRulingMs` and `sinceCurrentRoundMs` are separate intervals. The database clock is context only. Chain observations may be unknown.
+Signal states are `OBSERVADO`, `NAO_OBSERVADO` and `DESCONHECIDO`. S1 (`NAO_OBSERVADO`) is emitted only when S0 (the live round of the current ruling generation) and S7 (the committed ruling) are both observed and the required-signature read succeeds with no required signature. A missing signature is not proof of an unavailable participant, and failed or ambiguous observations must remain unknown. The application clock is operator-controlled; `sinceRulingMs` and `sinceCurrentRoundMs` are separate intervals. The database clock is context only. Chain observations may be unknown.
 
 The indicator never authorizes movement of funds or substitutes a required signature. See [Escrow Lifecycle](/guides/escrow-lifecycle) for the recovery limitation.
 
