@@ -4,14 +4,14 @@ sidebarTitle: "Reputation"
 description: "REST endpoints for reading participant trust scores, browsing the leaderboard, rating trade counterparties, and vouching for new participants."
 ---
 
-OpenReputation exposes each participant's trust score and trade history counters, a leaderboard, post-trade ratings, and peer vouching. The node-local score reflects recorded settlement outcomes and the disclosed penalty for burned vouches. Ratings submitted through `POST /v1/reputation/rate` are informational and do not change the score.
+OpenReputation exposes each participant's trust score and trade history counters, a leaderboard, counterparty ratings, and peer vouching. The node-local score reflects recorded settlement outcomes and the disclosed penalty for burned vouches. Ratings submitted through `POST /v1/reputation/rate` are informational and do not change the score.
 
 | Method | Path | Auth | Description |
 | --- | --- | --- | --- |
 | GET | `/v1/reputation/:participantId` | — | Score for a participant |
 | GET | `/v1/reputation/peer/:peerId` | — | Same node-local score, looked up by linked transport identifier |
 | GET | `/v1/reputation/leaderboard` | — | Top participants by score (paginated) |
-| POST | `/v1/reputation/rate` | Session | Rate a counterparty after a trade (informational) |
+| POST | `/v1/reputation/rate` | Session | Rate the other party of an existing trade (informational) |
 | POST | `/v1/reputation/vouch` | Session | Vouch for another participant |
 
 ---
@@ -100,6 +100,8 @@ Resolves a linked Pears transport identifier to a participant recorded by this n
 
 ## Rate a counterparty
 
+The current service checks that the caller is a party to the trade, the rated participant is the other party, and the caller has not already rated that trade. It does not require a terminal trade status.
+
 **`POST /v1/reputation/rate`**
 
 <ParamField body="tradeId" type="string" required>
@@ -132,7 +134,7 @@ Resolves a linked Pears transport identifier to a participant recorded by this n
   The participant you're vouching for.
 </ParamField>
 
-A vouch is a protocol-level attestation backed by your own standing — not an identity check. When the vouchee registers their first payment account, it starts pre-attested by your vouch. If the vouchee loses a qualifying dispute while the vouch is active, the vouch can be burned and your own reputation penalized.
+A vouch is a protocol-level attestation backed by your own standing — not an identity check or proof of a previous trade with that participant. Self-vouching is rejected. When the vouchee registers their first payment account, it starts pre-attested by your vouch. If the vouchee loses a qualifying dispute while the vouch is active, the vouch can be burned and your own reputation penalized by 5 points in the current reference implementation.
 
 <Warning>
   To vouch you need at least 3 completed trades and a positive reputation. You can vouch for a given participant only once — a repeat vouch or an ineligible caller returns `400`.
