@@ -34,7 +34,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
 Place this `Providers` wrapper at the root of your app — in Next.js App Router, that is your root `layout.tsx`.
 
 <Tip>
-  Construct `SailsClient` and `QueryClient` outside the component body so they are created only once per application lifetime, not on every render.
+  Keep stable client instances per authenticated application context, not per render. Do not share a session-bearing client or private query cache across independent users or server requests. Clear or replace private caches on identity change: trade-list query keys do not include participant identity.
 </Tip>
 
 ---
@@ -185,9 +185,9 @@ function OfferDetail({ offerId }: { offerId: string }) {
 
 | Field | Type | Description |
 |---|---|---|
-| `query` | `UseQueryResult<Offer>` | Fetches one offer via `liquidity.getOffer(offerId)`. Disabled when `offerId` is `undefined`. |
+| `query` | `UseQueryResult<PublicOfferDetail>` | Fetches one offer via `liquidity.getOffer(offerId)`. Disabled when `offerId` is `undefined`. |
 | `book` | `UseQueryResult<OrderBook>` | Fetches the order book for `options.bookAsset` (default `"BTC"`) |
-| `match` | `UseQueryResult<LiquidityOfferSummary \| null>` | Finds the best matching offer for `options.matchInput` |
+| `match` | `UseQueryResult<LiquidityOfferSummary \| null>` | Finds a candidate for `options.matchInput` (defaults to BTC BUY, 0.001); neither query reserves capacity |
 | `publish` | mutation | Calls `liquidity.publish(input)` — requires session |
 | `updateStatus` | mutation | Calls `liquidity.updateStatus(offerId, status)` — requires session |
 
@@ -286,8 +286,8 @@ function CapabilitiesPanel({ participantId }: { participantId: string }) {
 
 | Field | Type | Description |
 |---|---|---|
-| `query` | `UseQueryResult<CapabilityGrant[]>` | Lists all grants for the participant |
-| `ensureCanonicalGrants` | mutation | Calls `capabilities.ensureCanonicalGrants(participantId)` — idempotently self-issues the canonical `trade-coordination` and `settlement` grants |
+| `query` | `UseQueryResult<CapabilityGrant[]>` | Lists non-revoked records, potentially including expired grants; not proof of effective authorization |
+| `ensureCanonicalGrants` | mutation | Calls `capabilities.ensureCanonicalGrants(participantId)` — self-issues missing or non-live canonical grants; can reissue revoked grants, so call only at an explicit consent/onboarding checkpoint |
 | `register` | mutation | Calls `capabilities.register(input)` — canonical (`capabilityName`, `scope`) pairs only, see [Capabilities](/api/capabilities) |
 | `revoke` | mutation | Calls `capabilities.revoke(grantId)` |
 | `registerFromWallet` | mutation | **Deprecated** — ignores the wallet and self-issues the canonical grants. Use `ensureCanonicalGrants`. |
@@ -398,18 +398,19 @@ export function Providers({ children }: { children: React.ReactNode }) {
 Then call `useToast()` anywhere in the tree:
 
 ```tsx
-import { useToast } from '@satsails/sdk-react';
+import { useToast, useSailsClient } from '@satsails/sdk-react';
 
-function OpenTradeButton({ offerId }: { offerId: string }) {
+function OpenTradeButton({ offerId, logicalRequestKey }: { offerId: string; logicalRequestKey: string }) {
   const client = useSailsClient();
   const { toast } = useToast();
 
   const handleClick = async () => {
-    const trade = await client.openp2p.trade(offerId, '0.001');
+    // Call only after reviewed terms and explicit participant approval.
+    const trade = await client.openp2p.trade(offerId, '0.001', logicalRequestKey);
     toast({ title: 'Trade opened', description: `Trade ID: ${trade.id}` });
   };
 
-  return <button onClick={handleClick}>Open Trade</button>;
+  return <button onClick={handleClick}>Confirm reviewed trade</button>;
 }
 ```
 
