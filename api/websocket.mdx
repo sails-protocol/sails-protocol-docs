@@ -26,7 +26,7 @@ Browser WebSocket APIs cannot set a custom `Authorization` header. The Sails cha
     const ws = new WebSocket(`ws://localhost:3000/v1/openp2p/chat?ticket=${ticket}`);
     ```
 
-    Use the ticket within `expiresIn` seconds (30 by default). It's consumed on first use — fetch a new one for every connection or reconnection. A missing, invalid, or reused ticket gets an `ERROR` frame and the socket closes.
+    Use the ticket within `expiresIn` seconds (30 by default). Consumption is atomic in shared Redis, so simultaneous upgrades cannot both consume the same ticket. Fetch a new one for every connection or reconnection. A missing, invalid, or reused ticket gets an `ERROR` frame and the socket closes.
   </Step>
   <Step title="Join a trade">
     ```json
@@ -64,7 +64,7 @@ sequenceDiagram
     C->>N: Fetch paginated history if needed
 ```
 
-Reconnection restores the transport path, not proof of complete delivery. The application must reconcile durable records and handle errors.
+Reconnection restores the transport path, not proof of complete delivery. Ticket consumption binds the participant to the socket; trade membership is checked separately on JOIN_TRADE and SEND_MESSAGE. Do not infer continuous HTTP-session revalidation from the socket remaining open. The application must reconcile durable records and handle errors.
 
 ## Client → server messages
 
@@ -130,7 +130,7 @@ channel.onConnectionStateChange((state) => {
 | `close()` | Close the connection and stop reconnecting. |
 
 <Note>
-  The SDK emits `open` before sending `JOIN_TRADE`; the server currently has no dedicated join acknowledgement to the joining socket. Do not treat connection state as subscription confirmation. Handle `ERROR` frames and reconcile persisted messages. Live `NEW_MESSAGE` payloads use `messageId` and `timestamp`, while history uses `id` and `createdAt`.
+  The SDK emits `open` before sending `JOIN_TRADE`; the server currently has no dedicated join acknowledgement to the joining socket. Do not treat connection state as subscription confirmation. Handle `ERROR` frames and reconcile persisted messages. Live `NEW_MESSAGE` payloads use `messageId` and `timestamp`, while history uses `id` and `createdAt`. Normalize these identifiers and deduplicate when merging live events with REST history; timestamp-only catch-up is not proof of gap-free delivery.
 </Note>
 
 ## Catching up after a disconnection
