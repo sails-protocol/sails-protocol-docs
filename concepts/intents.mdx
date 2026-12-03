@@ -8,7 +8,7 @@ An Intent is a machine-readable declaration of what you want to achieve — buy 
 
 ## Intent Types
 
-Sails Protocol defines six Intent types. `TradeIntent` is fully implemented today. The remaining types are on the roadmap and will be introduced as new protocol modules ship.
+Sails Protocol defines six Intent types. `TradeIntent` is the only type with a registered reference handler today; this does not establish production eligibility or end-to-end fulfillment of every intent. The remaining types are on the roadmap and will be introduced as new protocol modules ship.
 
 | Intent Type | Status | Purpose |
 |---|---|---|
@@ -32,16 +32,27 @@ const intent = await client.createIntent('TradeIntent', {
   fiatMethod: 'PIX',
 });
 console.log('Intent ID:', intent.id);
-console.log('Status:', intent.status); // 'CREATED'
+console.log('Status:', intent.status); // 'COORDINATED' for a successful fresh creation
 ```
 
 All monetary values — `maxValue`, `minValue` — must be decimal strings (e.g. `'46000'`), never JavaScript `number` values. This is required: JavaScript's `number` type is IEEE 754 floating-point, which cannot represent exact decimal values for financial fields.
 
-Once created, the Intent Engine moves your Intent through its lifecycle automatically:
+A successful fresh standalone intent creation returns `COORDINATED` after recording `CREATED` and `VALIDATED`. The proposal route advances it to `DISCOVERING`, even when no match is found, and does not advance it to `MATCHED` or `NEGOTIATING`. Opening a trade separately follows the offer-linked trade path; it does not automatically fulfill the original standalone discovery intent.
 
-`CREATED` → `VALIDATED` → `COORDINATED` → `DISCOVERING` → `MATCHED` → `NEGOTIATING` → `COMMITTED` → `SETTLING` → `FULFILLED`
+```mermaid
+flowchart TD
+    A[Standalone intent request] --> B[CREATED]
+    B --> C[VALIDATED]
+    C --> D[COORDINATED]
+    D --> E[DISCOVERING]
+    E --> F[Proposal or counterproposal or no match]
+    F --> G{Participant chooses to open trade?}
+    G -->|Yes| H[Separate trade admission from offer]
+    G -->|No| I[No trade opened]
+    E --> J[Standalone intent may expire]
+```
 
-An intent can also end `EXPIRED`, `CANCELLED`, or `FAILED`.
+This is the scoped discovery path, not the complete Intent state machine. Cancellation and failure remain subject to applicable state and ownership checks. The separate trade intent is created in `NEGOTIATING` in the trade transaction. See [intent routes](https://github.com/sails-protocol/Sails-Protocol/blob/main/src/core/intent.routes.ts) and [intent engine](https://github.com/sails-protocol/Sails-Protocol/blob/main/src/core/intent-engine.ts).
 
 ## Finding an offer for an intent
 
@@ -50,8 +61,8 @@ An intent can also end `EXPIRED`, `CANCELLED`, or `FAILED`.
 ```typescript
 const proposal = await client.proposeTrade(intent.id, '0.01');
 if (proposal) {
-  // Nothing happens until you approve by opening the trade yourself.
-  await client.openp2p.trade(proposal.offerId, '0.01');
+  // Present the proposal and obtain explicit approval before opening the trade.
+  // After approval: await client.openp2p.trade(proposal.offerId, '0.01');
 }
 ```
 
