@@ -1,17 +1,19 @@
 ---
 title: "Reputation Scores and Peer Trust in Sails Protocol"
 sidebarTitle: "Reputation"
-description: "Sails reputation scores are outcome-based and cryptographically tied to your identity rather than a platform account. Learn how scores are calculated."
+description: "Understand node-local outcome-based reputation, peer ratings and vouch penalties, including portability limits."
 ---
 
-Your reputation in Sails Protocol is tied to your Ed25519 identity — not to any platform, account, or email address. Scores reflect recorded settlement outcomes and applicable burned-vouch penalties. The current score is node-local; resistance to manipulation and independent portability must be established with scoped evidence. This keypair binding is a real, current property of how scores are stored and computed. Carrying the same reputation across multiple independently-operated Sails deployments has not yet been demonstrated in production — a Sails deployment is currently self-hosted with no shared cloud endpoint (see the [Introduction](/introduction)).
+Your reputation in the reference implementation is stored on the node-local participant record associated with the registered Ed25519 public key. Scores reflect recorded settlement outcomes and applicable burned-vouch penalties. The current score is node-local; resistance to manipulation and independent portability must be established with scoped evidence. The key association does not make the score itself a signed or portable reputation credential. Carrying the same reputation across multiple independently-operated Sails deployments has not yet been demonstrated in production — a Sails deployment is currently self-hosted with no shared cloud endpoint (see the [Introduction](/introduction)).
 
 ## What affects the node-local score
 
 ```mermaid
 flowchart TD
-    A[Recorded settlement outcomes] --> B[Node-local reputation score]
-    C[Qualifying burned vouch] --> B
+    A[Recorded settlement outcomes] --> P[Positive 2 / Negative -5 / Neutral 0]
+    P --> B[Node-local reputation score]
+    C[Qualifying burned vouch] --> Q[Voucher penalty -5]
+    Q --> B
     D[Star rating] --> E[Informational feedback]
     F[Participant record] --> B
     G[Linked peer identifier] --> F
@@ -26,6 +28,8 @@ Ratings are separate from the score. A high score alone is not proof of identity
 
 Your overall `ReputationScore` is a node-local numeric score reflecting recorded settlement outcomes and applicable burned-vouch penalties. The current implementation does not establish a normalized 0–100 range. Peer star ratings are recorded for display purposes only — they never influence the computed score.
 
+The current reference service applies +2 for a positive outcome, -5 for a negative outcome and 0 for a neutral outcome; a burned vouch costs the voucher 5 points. The event projection path uses durable claims to avoid repeating the same score effect on redelivery (Issue #298). These are implementation values, not guarantees of manipulation resistance.
+
 `tradeScore`, `volumeScore` and `settlementScore` are reserved response fields and currently return zero. Use `total` for the computed reputation score.
 
 <Accordion title="disputeRate — percentage of disputed trades">
@@ -33,7 +37,7 @@ Your overall `ReputationScore` is a node-local numeric score reflecting recorded
 </Accordion>
 
 <Note>
-  The `reputation.rate()` method lets you submit a 1–5 star rating after a trade completes. This rating is stored and displayed to your counterparty as informational feedback, but it does **not** affect the computed `ReputationScore`. Settlement outcomes and the disclosed burned-vouch penalty can move the score. This separates informational feedback from the computed score; it does not prevent all abuse or guarantee counterparty reliability.
+  The `reputation.rate()` method lets a trade party submit a 1–5 star rating for the counterparty, once per trade. The current service checks party membership and uniqueness, not a terminal trade status. This rating is stored and displayed to your counterparty as informational feedback, but it does **not** affect the computed `ReputationScore`. Settlement outcomes and the disclosed burned-vouch penalty can move the score. This separates informational feedback from the computed score; it does not prevent all abuse or guarantee counterparty reliability.
 </Note>
 
 ## Fetching a Reputation Score
@@ -49,7 +53,7 @@ Use `total` together with `totalTrades` and `disputeRate` when deciding whether 
 
 ## Submitting a Rating
 
-After a trade completes, you can submit a star rating as informational feedback for your counterparty. Ratings are stored and displayed but do not affect the computed score.
+For an existing trade, a participant can submit a star rating for the other party as informational feedback for your counterparty. Ratings are stored and displayed but do not affect the computed score.
 
 ```typescript
 await client.reputation.rate({
@@ -73,7 +77,7 @@ result.items.forEach(entry => {
 
 ## Vouching
 
-You can stake your own reputation to vouch for another participant. Vouching is a strong public signal — it tells counterparties that you have first-hand experience with this person and are willing to be held accountable for your endorsement.
+You can stake your own reputation to vouch for another participant. Vouching is an attestation backed by the voucher's score, not proof of a previous trade with the vouchee or of real-world identity. The service requires at least three completed trades and a positive score, rejects self-vouching and permits only one vouch per pair.
 
 ```typescript
 await client.reputation.vouchFor(participantId);
