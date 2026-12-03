@@ -41,7 +41,7 @@ OpenAgents exposes QVAC — Tether's local AI runtime — for trade assistance. 
 }
 ```
 
-Fields the model can't infer from your goal may be missing. After reviewing the values and obtaining the participant's approval, you can use them as the payload of a `TradeIntent` in `POST /v1/intents` (see [Intents](/concepts/intents)).
+The structured output schema requires asset, side, maxValue, minValue, currency and fiatMethod. Required fields are not evidence that their values are correct or grounded in the participant's goal; validate the generated values and reject unsuitable drafts. After reviewing the values and obtaining the participant's approval, you can use them as the payload of a `TradeIntent` in `POST /v1/intents` (see [Intents](/concepts/intents)).
 
 ---
 
@@ -75,7 +75,7 @@ Review the draft, add the price, check the rail and obtain explicit participant 
 
 **`POST /v1/agents/assess-intent-risk`**
 
-The assessment is based only on the intent you send — it doesn't look up a counterparty's reputation or history.
+The assessment is based only on the intent you send — it doesn't look up a counterparty's reputation or history. Its accepted asset vocabulary is not an admission or settlement eligibility list; for example, new LN_BTC admissions are closed.
 
 <ParamField body="asset" type="string" required>
   `BTC`, `LN_BTC`, `LIQUID_BTC`, `RSK_BTC`, `USDT_ERC20`, `USDT_TRC20`, `USDT_LIQUID`, `USDT_LIGHTNING`, `SPARK`, or `STACKS`.
