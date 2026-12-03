@@ -120,7 +120,7 @@ Wallet-backed identity authentication does not authorize a settlement transactio
 
 ## Capability grants
 
-Where capability enforcement applies, obtain informed consent before issuing the relevant grants. The helper below can issue both canonical grants; do not use it to silently recreate a revoked permission.
+Where capability enforcement applies, obtain informed consent before issuing the relevant grants. `ensureCanonicalGrants()` self-issues any canonical grant that is not currently live; it does not distinguish a first-time grant from a previously revoked or expired one. The reference UI calls this helper after successful authentication on every login. Under ADR-004 / Issue #303, this is the intended onboarding behavior: revocation is effective immediately, but a later onboarding run may issue a new canonical grant. This is not a persistent opt-out. Third-party integrations should call the helper only at their documented consent/onboarding point and must not rerun it automatically after a user revokes a grant if they intend revocation to persist.
 
 ```typescript
 await client.capabilities.ensureCanonicalGrants(participant.id);

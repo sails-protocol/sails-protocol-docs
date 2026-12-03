@@ -7,7 +7,7 @@ description: "REST endpoints to register, list, and revoke capability grants —
 A capability grant is a participant's recorded consent to a specific class of protocol action — for example creating trade intents or releasing escrow. Grants are self-issued: you grant them to yourself, and they express your own consent, not independent authorization by a third party. When enforcement applies, gated actions require the relevant live grant. A grant does not override participant checks, rail eligibility, signing requirements or other authorization rules.
 
 <Note>
-  Production configuration requires capability enforcement; this does not imply production approval. Explain the requested scopes and obtain consent before issuing grants. The SDK helper can issue both canonical grants, so do not invoke it silently or restore revoked grants automatically.
+  Production configuration requires capability enforcement; this does not imply production approval. Explain the requested scopes and obtain consent before issuing grants. `ensureCanonicalGrants()` re-issues any canonical grant that is not currently live, including one previously revoked or expired. ADR-004 / Issue #303 define re-issuance during onboarding as intended. The reference UI calls it after authentication on every login, so revocation is effective immediately but not a persistent opt-out there. Third-party integrations should require fresh explicit consent at their onboarding point and must not rerun the helper automatically after revocation if they intend revocation to persist.
 </Note>
 
 ## How capability checks fit into authorization
@@ -100,6 +100,8 @@ Returns non-revoked grant records, including potentially expired grants. No sess
 **`POST /v1/capabilities/:grantId/revoke`**
 
 Revokes a grant you own. Subsequent gate evaluations must account for revocation and any other applicable live grant; revocation alone does not undo an already executed action. Revocation has a stricter rate limit. To change a grant, revoke it and register a new one.
+
+**Reference UI onboarding behavior:** calling `ensureCanonicalGrants()` after revocation can create a replacement canonical grant because the helper checks current live grants rather than preserving a revocation tombstone. ADR-004 / Issue #303 define this as recoverable onboarding: the reference UI calls the helper after authentication on every login. Revocation is effective immediately, but a later onboarding run can issue a new grant. Third-party integrations should not call the helper automatically after revocation if they intend revocation to persist.
 
 ---
 
