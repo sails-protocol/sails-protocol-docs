@@ -28,6 +28,21 @@ Use the base URL of your configured node. If readiness fails, inspect the local 
 | HTTP 429 | Respect rate limits and Retry-After where supplied. |
 | Unexpected settlement outcome | Reconcile recorded state and provider observations before attempting another economic action. |
 
+## Recovery decision guide
+
+```mermaid
+flowchart TD
+    A[Interrupted request] --> B{Economic side effect possible?}
+    B -->|No read-only operation| C[Use bounded read retry policy]
+    B -->|Yes or unknown| D[Read durable operation and evidence]
+    D --> E{Outcome established?}
+    E -->|Committed| F[Resume or reconcile same operation]
+    E -->|Proven no effect| G[Evaluate permitted retry under current authority]
+    E -->|Unresolved| H[Preserve uncertainty and use provider recovery]
+```
+
+This checklist does not authorize a retry by itself. See [provider-specific recovery](/guides/escrow-lifecycle#recovery-and-uncertain-execution). A new session or idempotency key cannot establish that an earlier financial operation failed.
+
 ## Avoid unsafe retries
 
 The SDK automatically retries eligible GET failures. POST, PATCH and DELETE are not automatically retried. Check the [SDK reference](/sdk/client) and use idempotency keys where supported.
