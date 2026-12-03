@@ -91,6 +91,23 @@ Sails Protocol authenticates participants with Ed25519 signatures. You register 
   </Step>
 </Steps>
 
+## Challenge and ticket consumption
+
+```mermaid
+flowchart TD
+    A[Registration or login challenge] --> B[Verify signature against observed challenge]
+    B -->|Invalid| C[Reject without consuming challenge]
+    B -->|Valid| D[Atomic compare and consume in Redis]
+    D -->|Lost race or expired| E[Reject and obtain new challenge]
+    D -->|Winner| F[Continue registration or authentication]
+    G[Authenticated ticket request] --> H[Short-lived WebSocket ticket]
+    H --> I[Atomic consume on upgrade]
+    I -->|Winner| J[Bind socket participant]
+    I -->|Missing or consumed| K[Reject connection]
+```
+
+The atomic operations protect against concurrent replay across instances sharing the same Redis. Registration also checks database key uniqueness. A ticket authenticates a connection, not membership of every trade or authorization for economic actions. See [Issue #301](https://github.com/sails-protocol/Sails-Protocol/issues/301) and [Issue #302](https://github.com/sails-protocol/Sails-Protocol/issues/302).
+
 ## Using the SDK
 
 The Sails P2P Trading SDK (`@satsails/p2p-trading-sdk`) runs the whole flow for you, including the proof of possession:
