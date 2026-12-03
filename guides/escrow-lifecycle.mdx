@@ -146,20 +146,38 @@ Nodes can require both parties to approve a release before it runs (`approveRele
 
 ## Recovery and uncertain execution
 
+A missing response does not prove failure. First identify the exact pending operation and provider-specific durable evidence; never create a different economic disposition merely because the previous response was lost.
+
 ```mermaid
 flowchart TD
-    A[Interrupted or uncertain execution] --> B[Read durable escrow and pending round]
-    B --> C[Check provider observations]
-    C --> D{Outcome established?}
-    D -->|Yes| E[Reconcile recorded outcome]
-    D -->|No| F[Keep outcome uncertain]
-    F --> G[Check applicable recovery path]
-    G --> H{Required authority and signatures available?}
-    H -->|Yes| I[Evaluate authorized recovery]
-    H -->|No| J[Recovery may remain blocked]
+    A["Interrupted execution"] --> B["Read durable operation and provider evidence"]
+    B --> C{"Provider-specific recovery"}
+    C -->|MULTISIG| D["Observe exact transaction and chain evidence"]
+    C -->|WDK USDT EVM| E{"Recorded attempt status?"}
+    C -->|Ark or Safe| F{"Recorded finalization status?"}
+    D --> G{"Outcome established?"}
+    G -->|Yes| H["Reconcile same operation"]
+    G -->|No| I["Preserve uncertainty; apply rail-specific recovery"]
+    E -->|CONFIRMED| H
+    E -->|SUBMITTED| J["Query recorded transaction receipt"]
+    J -->|Success receipt| H
+    J -->|No receipt| I
+    J -->|Reverted receipt| K["Evaluate permitted retry of same operation"]
+    E -->|SUBMISSION_UNKNOWN| L["Manual reconciliation; no automatic resubmission"]
+    F -->|CONFIRMED| H
+    F -->|SUBMITTED or SUBMISSION_UNKNOWN| L
 ```
 
-This is an integrator's conceptual recovery checklist, not a new state machine or a guarantee of recoverability. Never retry a financial action merely because the prior response was lost. Bitcoin Gen-1 MULTISIG has no unilateral on-chain timelock recovery.
+| Provider | Recovery boundary |
+| --- | --- |
+| `MULTISIG` | The same signed Bitcoin transaction has the same txid. Once broadcast may have occurred, an error or absence from one explorer does not prove non-submission. Reconcile chain evidence; some cases require manual review. |
+| `WDK_USDT_EVM` | Testnet-only custodial reference. A recorded transaction hash in `SUBMITTED` allows receipt checks; a successful receipt permits resumption without another transfer. A verified reverted receipt can permit a new attempt of the same operation under the applicable guards. `SUBMISSION_UNKNOWN` without a hash blocks automatic resubmission. |
+| `LIGHTNING_HODL` | Existing escrows only. The implementation records a successful finalize response as `CONFIRMED`; this is not independent evidence of chain finality. Unresolved submission requires manual review. |
+| `SAFE_GUARD_EVM` | Bundler acceptance is `SUBMITTED`, not on-chain confirmation. No live-verified automated external reconciliation is implemented for this provider. Unresolved submission blocks automatic retry. |
+
+The diagram is a recovery checklist, not a new universal state machine. It covers previously attempted operations, not every preparation or first-submission path. A recorded `CONFIRMED` status must be interpreted according to its provider's evidence semantics. Separate capability, destination, ruling and signing checks still apply. Bitcoin Gen-1 MULTISIG has no unilateral on-chain timelock recovery.
+
+Sources: [Issue #240](https://github.com/sails-protocol/Sails-Protocol/issues/240), [Issue #299](https://github.com/sails-protocol/Sails-Protocol/issues/299), [WDK execution truth](https://github.com/sails-protocol/Sails-Protocol/blob/main/src/modules/open-settlement/wdk-execution-truth.ts), [signature-collection finalization truth](https://github.com/sails-protocol/Sails-Protocol/blob/main/src/modules/open-settlement/signature-collection-finalization-truth.ts).
 
 ## Retiring a pending signing round
 
