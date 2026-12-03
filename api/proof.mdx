@@ -173,7 +173,7 @@ Attach a media file to an existing proof as a signed `EvidenceReference`. The me
 ### Request Body
 
 <ParamField body="mediaBase64" type="string" required>
-  The raw media file, base64-encoded in a JSON request. The repository SDK does not implement chunked or streaming upload; large multi-megabyte video payloads have not been validated.
+  The raw media file, base64-encoded in a JSON request. The reference server enforces a global HTTP request-body limit of 1 MiB. Base64 and JSON add overhead, so the effective raw-media ceiling is lower than 1 MiB. The repository SDK does not implement chunked or streaming upload; large video payloads are not supported by this endpoint.
 </ParamField>
 
 <ParamField body="mimeType" type="string" required>
