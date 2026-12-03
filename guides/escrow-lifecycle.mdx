@@ -8,13 +8,24 @@ Every trade's value moves through an escrow managed by a **settlement provider**
 
 ## State machine
 
-```text
-CREATED → FUNDS_LOCKED → PAYMENT_PENDING → COMPLETED
-               │                │
-               │                └→ DISPUTED → COMPLETED | REFUNDED | SPLIT   (by the arbiter's ruling)
-               ├→ REFUNDED
-               └→ EXPIRED   (applicable escrow deadline passed)
+```mermaid
+flowchart TD
+    A[CREATED] --> B[FUNDS_LOCKED]
+    A --> F[REFUNDED]
+    B --> C[PAYMENT_PENDING]
+    B --> D[DISPUTED]
+    B --> F
+    B --> E[EXPIRED]
+    C --> G[COMPLETED]
+    C --> D
+    D --> G
+    D --> F
+    D --> H[SPLIT]
+    E --> D
+    E --> F
 ```
+
+The diagram shows the allowed escrow status transitions in [`VALID_TRANSITIONS`](https://github.com/sails-protocol/Sails-Protocol/blob/main/src/modules/open-settlement/escrow-lifecycle.ts), not automatic execution permissions. Each transition remains subject to applicable role, authority, provider and evidence checks. `EXPIRED` is not a terminal state or unilateral on-chain refund; `PAYMENT_PENDING` has no direct expiry transition. An escrow status is not independent proof of external finality.
 
 | State | Meaning |
 |---|---|
@@ -23,7 +34,7 @@ CREATED → FUNDS_LOCKED → PAYMENT_PENDING → COMPLETED
 | `PAYMENT_PENDING` | The buyer marked the off-chain payment as sent; the seller is confirming. |
 | `COMPLETED` | Funds were released to the buyer. |
 | `REFUNDED` | Funds were returned to the seller. |
-| `SPLIT` | An arbiter split the funds between buyer and seller. |
+| `SPLIT` | The applicable split ruling was executed and the escrow recorded SPLIT. |
 | `DISPUTED` | A party opened a dispute; funds wait for a ruling. |
 | `EXPIRED` | The applicable escrow deadline passed. Recovery depends on the rail and required signatures; Bitcoin Gen-1 MULTISIG does not provide unilateral on-chain timelock recovery. |
 
