@@ -120,7 +120,8 @@ const mine = await client.liquidity.getMyOffers();        // session
 ## `openp2p` / `trades`
 
 ```typescript
-const trade = await client.openp2p.trade(offerId, '0.001');    // session
+// After reviewing terms and obtaining participant approval:
+const trade = await client.openp2p.trade(offerId, '0.001', logicalRequestKey); // session; same key only for same request
 const same = await client.openp2p.getTrade(trade.id);           // session, party only
 const fromIntent = await client.openp2p.getTradeByIntent(intentId);
 await client.openp2p.updateTradeStatus(trade.id, 'CANCELLED');  // session
@@ -221,10 +222,14 @@ await client.paymentAccounts.register(accountHash, 'PIX');
 | Method | Returns |
 | --- | --- |
 | `register(accountHash, paymentMethod)` | `PaymentAccount` (session, idempotent) |
-| `get(accountHash)` | `PublicPaymentAccount` — no owner identity |
+| `get(accountHash)` | `PublicPaymentAccount` — no owner identity; computed trust limit is not currently an enforced economic admission limit |
 | `sign(accountHash)` | `PaymentAccount` — attests a completed trade (session) |
 
 ---
+
+<Warning>
+  Payment-account trust tiers are computed by the reference service, but enforcement in trade and escrow admission remains an open Day 0 production blocker ([Issue #235](https://github.com/sails-protocol/Sails-Protocol/issues/235)). Do not present the displayed limit as a server-enforced constraint.
+</Warning>
 
 ## `reputation` / `trustScore`
 
