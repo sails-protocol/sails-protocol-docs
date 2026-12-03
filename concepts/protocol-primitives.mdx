@@ -4,7 +4,7 @@ sidebarTitle: "Protocol Primitives"
 description: "The nine building blocks of Sails Protocol — Identity, Intent, Discovery, Negotiation, Settlement, Reputation, Agent, Proof, and Dispute."
 ---
 
-Sails Protocol is built from nine composable primitives. Every financial transaction — a P2P trade, an escrow, a dispute — is expressed using combinations of these primitives. Rather than hard-coding a single workflow, the protocol defines atomic contracts that any module can implement, allowing new use cases (lending, swaps, agent-driven automation) to be built on the same foundation without rewriting the core.
+Sails Protocol is built from nine composable primitives. The protocol models financial coordination using combinations of these primitives; the reference implementation covers scoped P2P workflows. Rather than hard-coding a single workflow, the protocol defines atomic contracts that any module can implement, allowing new use cases (lending, swaps, agent-driven automation) to be built on the same foundation without rewriting the core.
 
 ## The Nine Primitives
 
@@ -15,10 +15,10 @@ Sails Protocol is built from nine composable primitives. Every financial transac
   <Card title="Intent" icon="bullseye" href="/concepts/intents">
     **WHAT someone wants to happen.** An Intent is a machine-readable expression of a desired outcome — "buy 0.01 BTC at most $46,000 via PIX" — rather than an imperative command. The protocol coordinates around it.
   </Card>
-  <Card title="Discovery" icon="magnifying-glass" href="/concepts/protocol-primitives">
+  <Card title="Discovery" icon="magnifying-glass" href="/api/liquidity">
     **WHO ELSE this could happen with.** Discovery matches Intents with available offers and counterparties via P2P (HyperDHT) or an order book, using the configured node's offer book and available peer transport. Cross-operator discovery is a separate capability requiring evidence.
   </Card>
-  <Card title="Negotiation" icon="comments" href="/concepts/protocol-primitives">
+  <Card title="Negotiation" icon="comments" href="/api/trades">
     **HOW terms get agreed.** Two identities reach agreement over a trade channel. Today that's a real-time chat channel relayed by the node (`openp2p.chat()`); structured offer/counter-offer negotiation and agent-to-agent negotiation are part of the protocol design but not implemented yet.
   </Card>
   <Card title="Settlement" icon="lock" href="/concepts/settlement">
@@ -27,13 +27,13 @@ Sails Protocol is built from nine composable primitives. Every financial transac
   <Card title="Reputation" icon="star" href="/concepts/reputation">
     **WHY to trust a counterparty.** A node-local score associated with the registered identity, reflecting settlement outcomes and applicable burned-vouch penalties. Informational ratings do not change it.
   </Card>
-  <Card title="Agent" icon="robot" href="/concepts/protocol-primitives">
+  <Card title="Agent" icon="robot" href="/guides/ai-agents">
     **WHO (or what) assists a participant.** Local AI (QVAC) drafts intents and offers, assesses risk, flags social-engineering patterns, and can propose advisory dispute rulings. Bounded discovery and proposals are supported; human approval precedes trade admission. QVAC has no autonomous settlement authority.
   </Card>
-  <Card title="Proof" icon="shield-check" href="/concepts/protocol-primitives">
+  <Card title="Proof" icon="shield-check" href="/api/proof">
     **HOW claims and evidence are evaluated.** A structured `Claim → Proof → Verification` chain represents assertions, evidence and verification verdicts. It supports integrity and attribution checks, not automatic verification of external payment, collateral or delivery. See [OpenProof](/api/proof).
   </Card>
-  <Card title="Dispute" icon="gavel" href="/concepts/protocol-primitives">
+  <Card title="Dispute" icon="gavel" href="/guides/disputes">
     **HOW a disagreement gets formally resolved.** An assigned arbiter reviews both parties' evidence (optionally alongside an advisory AI proposal) and issues a ruling signed with their own key. A ruling specifies a release, refund or split; successful execution depends on authorization, the provider and the required signatures.
   </Card>
 </CardGroup>
@@ -50,7 +50,7 @@ The following conceptual walkthrough shows how the primitives compose. It is not
     The buyer creates a `TradeIntent` — "BUY 0.01 BTC, max $46,000, via PIX" — through the **Intent** primitive. The Intent Engine routes it to the Discovery layer.
   </Step>
   <Step title="Parties agree on the details">
-    Discovery finds offers within the Intent's limits and surfaces a match for the buyer to approve. The two parties open the trade's **Negotiation** channel and agree on the payment details.
+    Discovery finds offers within the Intent's limits and surfaces a match for the buyer to approve. After explicit participant approval and separate trade admission, the two parties open the trade's **Negotiation** channel and agree on the payment details.
   </Step>
   <Step title="Settlement escrow is created and locked">
     With terms agreed, the **Settlement** primitive creates an escrow (e.g. a 2-of-3 Bitcoin multisig). The seller funds and locks it; buyer and seller keys stay on their own devices.
@@ -67,5 +67,5 @@ The following conceptual walkthrough shows how the primitives compose. It is not
 </Steps>
 
 <Note>
-  Two additional components — the **Capability Registry** and the **Policy/Rules Engine** — work across all nine primitives without being primitives themselves. The Capability Registry records what each participant has consented to (for example creating intents or moving escrow funds), and production nodes enforce it. The Policy Engine applies rules that govern how primitives behave. Neither has its own participant-facing lifecycle, which is why they are Core components rather than a tenth and eleventh primitive.
+  Two additional components — the **Capability Registry** and the **Policy/Rules Engine** — work across all nine primitives without being primitives themselves. The Capability Registry records what each participant has consented to (for example creating intents or moving escrow funds), and the reference node enforces it when capability enforcement is enabled. A grant is not sufficient by itself for settlement; the applicable authorization and provider checks remain necessary. The Policy Engine applies rules that govern how primitives behave. Neither has its own participant-facing lifecycle, which is why they are Core components rather than a tenth and eleventh primitive.
 </Note>
