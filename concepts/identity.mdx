@@ -11,7 +11,10 @@ Sails authenticates participants through Ed25519 proof of possession. The econom
 ```mermaid
 flowchart TD
     A[Participant-held Ed25519 key] --> B[Proof of possession]
-    B --> C[Registration on node A]
+    B --> R{Signature valid?}
+    R -->|No| X[Reject without consuming challenge]
+    R -->|Yes| S[Atomically consume registration challenge]
+    S --> C[Unique registration on node A]
     C --> D[Node-local participant ID]
     A --> E[Sign login challenge]
     E --> F[Node-local session]
@@ -21,7 +24,7 @@ flowchart TD
     I --> J[Separate participant record]
 ```
 
-Possession of the same economic identity key does not automatically copy sessions, registration, reputation or recovery state between independent operators. A transport identifier is not the economic identity key.
+Possession of the same economic identity key does not automatically copy sessions, registration, reputation or recovery state between independent operators. A transport identifier is not the economic identity key. Registration verifies possession before consuming the challenge; atomic consumption and database uniqueness are distinct replay/concurrency protections. See [Identity API](/api/identity) and [Issue #302](https://github.com/sails-protocol/Sails-Protocol/issues/302).
 
 ## Creating an Identity
 
@@ -112,5 +115,5 @@ const me = await client.identity.me();
 ```
 
 <Tip>
-  Your participant ID and public key are public information — share them freely with counterparties. Keep private keys, session tokens and single-use tickets secret. Public identifiers can also reveal correlations between activities; share them only as appropriate. Your public key is how others verify your signatures and look up your reputation score.
+  Your participant ID and public key are public information — share them with counterparties only as needed. Keep private keys, session tokens and single-use tickets secret. Public identifiers can also reveal correlations between activities; share them only as appropriate. Your public key is how others verify your signatures and look up your reputation score.
 </Tip>
