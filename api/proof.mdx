@@ -162,7 +162,7 @@ Submit a verification verdict for a proof. This records whether you — as a tra
 
 ## POST /v1/proof/proofs/:id/evidence
 
-Attach a media file to an existing proof as a signed `EvidenceReference`. The media bytes are stored through the node's evidence storage provider (the local filesystem by default, or S3-compatible object storage in production) and never inline in the protocol record. OpenProof stores only a signed, hashed reference pointer. The node checks the signature over the media digest against the authenticated participant's registered key. This attributes the submission to that key; it does not establish the authenticity of the depicted event.
+Attach a media file to an existing proof as a signed `EvidenceReference`. The media bytes are stored through the node's configured evidence storage provider and never inline in the protocol record. The reference implementation includes a local-filesystem provider and an S3-compatible provider adapter. The adapter's implementation and contract tests do not establish that a live bucket has been provisioned or validated. Cross-instance access, restart and redeploy durability, backup and recovery still require live operational evidence; see the [EvidenceProvider production gate](https://github.com/sails-protocol/Sails-Protocol/issues/265). Do not treat the existence of the adapter as proof of a production-ready storage deployment. OpenProof stores only a signed, hashed reference pointer. The node checks the signature over the media digest against the authenticated participant's registered key. This attributes the submission to that key; it does not establish the authenticity of the depicted event.
 
 ### Path Parameters
 
