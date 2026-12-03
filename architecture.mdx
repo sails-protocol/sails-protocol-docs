@@ -80,7 +80,7 @@ The protocol itself is a specification of interfaces, events, and behavior. The 
   </Accordion>
 
   <Accordion title="7. Agent — who assists">
-    Local AI drafts and advises. Bounded discovery and proposals require human approval before trade admission; autonomous settlement is not enabled. Social-engineering detection only raises warnings.
+    Local AI drafts and advises. The integrator must obtain human approval before submitting a separate trade admission request; bounded discovery itself grants no admission authority; autonomous settlement is not enabled. Social-engineering detection only raises warnings.
 
     **API:** `POST /v1/agents/generate-trade-intent`, `POST /v1/agents/generate-offer-intent`, `POST /v1/agents/assess-intent-risk`
   </Accordion>
@@ -98,7 +98,24 @@ The protocol itself is a specification of interfaces, events, and behavior. The 
   </Accordion>
 </AccordionGroup>
 
-Two Core components work across the primitives without being primitives themselves: the **Capability Registry** (a participant's recorded consent to gated actions, enforced on production nodes) and the **Policy Engine** (rules that govern how primitives behave).
+Two Core components work across the primitives without being primitives themselves: the **Capability Registry** (a participant's recorded consent to gated actions, enforced when the reference node enables capability enforcement; production admission remains subject to validation) and the **Policy Engine** (rules that govern how primitives behave).
+
+## Economic execution boundary
+
+```mermaid
+flowchart TD
+    A[Application and participant consent] --> B[Intent and discovery]
+    B --> C[Separate trade admission]
+    C --> D[Durable trade and negotiation]
+    D --> E[Escrow and applicable policy checks]
+    E --> F[Provider-specific execution]
+    F --> G[Observed execution evidence]
+    G --> H[Reconciliation and economic accounting]
+    I[QVAC advisory output] -.-> B
+    J[Capability and policy checks] -.-> E
+```
+
+This is a conceptual boundary map, not a universal runtime state machine. See [Trade admission](/api/trades#open-a-trade), [Settlement](/concepts/settlement) and [Capabilities](/api/capabilities). OpenFinance use cases such as lending and yield remain roadmap scope, not available financial products established by this diagram.
 
 ## Assets
 
