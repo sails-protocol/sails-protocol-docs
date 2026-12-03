@@ -167,7 +167,7 @@ await client.settlement.markPaymentSent(escrow.id); // buyer
 // Release through a signing round
 const pending = await client.settlement.initiateRelease(escrow.id);
 const signed = signEscrowPsbt(pending.unsignedPsbtBase64, escrowKey.privateKey);
-const { complete } = await client.settlement.submitTransactionSignature(escrow.id, signed);
+const { complete } = await client.settlement.submitTransactionSignature(escrow.id, signed, pending.id);
 ```
 
 | Method | Returns / notes |
@@ -178,7 +178,7 @@ const { complete } = await client.settlement.submitTransactionSignature(escrow.i
 | `lock(escrowId)` / `markPaymentSent(escrowId)` | `Escrow` (seller / buyer) |
 | `release(escrowId, toAddress?)` / `refund(escrowId)` | `Escrow` — direct-call providers only. `toAddress` is ignored: payouts go to the registered address. |
 | `initiateRelease(escrowId, toAddress?)` / `initiateRefund(escrowId)` | `EscrowPendingTransaction` — `kind`, `requiredSigners`, `unsignedPsbtBase64`. `toAddress` is ignored. |
-| `submitTransactionSignature(escrowId, signedPsbtBase64)` | `{ complete }` |
+| `submitTransactionSignature(escrowId, signedPsbtBase64, pendingTransactionId?)` | `{ complete }` — pass the verified round ID to bind the submission to its generation |
 | `getPendingTransaction(escrowId)` | `EscrowPendingTransaction` (session, party or arbiter); throws `SailsNotFoundError` when none |
 | `approveRelease(escrowId)` / `getReleaseApprovals(escrowId)` | Two-person approval (session) |
 | `dispute(escrowId, reason, evidence?)` | `Dispute` (session) |
@@ -310,7 +310,7 @@ const proposal = await client.proposeTrade(intent.id, '0.001');
 | `proposeTrade(intentId, amount)` | `TradeProposal \| null` — a matching offer within your limits; never opens a trade itself |
 | `proposeTradeOutcome(intentId, amount)` | Additive. `{ proposal, counterProposal }` — `counterProposal` suggests your own price bound when only price missed |
 | `submitProof(intentId, proof)` | `Proof` |
-| `releaseAsset(intentId, toAddress?)` | `Escrow` |
+| `releaseAsset(intentId, toAddress?)` | `Escrow` — direct release route; legacy `toAddress` ignored in favor of the buyer's registered payout address |
 | `dispute(intentId, reason)` | `Dispute` |
 | `negotiate(intentId, event)` | **Experimental** — throws `SailsNotImplementedError`. Use `openp2p.chat()`. |
 
