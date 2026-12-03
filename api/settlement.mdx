@@ -10,14 +10,24 @@ Every endpoint on this page requires a session unless marked otherwise. Amounts 
 
 ## Escrow lifecycle
 
-```text
-CREATED → FUNDS_LOCKED → PAYMENT_PENDING → COMPLETED
-               │                │
-               │                └→ DISPUTED → COMPLETED | REFUNDED | SPLIT (by ruling)
-               ├→ REFUNDED
-               └→ EXPIRED (client-held-key providers: timelock passed before payment;
-                           recovery may require arbitration and surviving signing authority)
+```mermaid
+flowchart TD
+    A[CREATED] --> B[FUNDS_LOCKED]
+    A --> F[REFUNDED]
+    B --> C[PAYMENT_PENDING]
+    B --> D[DISPUTED]
+    B --> F
+    B --> E[EXPIRED]
+    C --> G[COMPLETED]
+    C --> D
+    D --> G
+    D --> F
+    D --> H[SPLIT]
+    E --> D
+    E --> F
 ```
+
+The diagram shows the allowed escrow status transitions in [`VALID_TRANSITIONS`](https://github.com/sails-protocol/Sails-Protocol/blob/main/src/modules/open-settlement/escrow-lifecycle.ts), not automatic execution permissions. Each transition remains subject to applicable role, authority, provider and evidence checks. `EXPIRED` is not a terminal state or unilateral on-chain refund; `PAYMENT_PENDING` has no direct expiry transition. An escrow status is not independent proof of external finality.
 
 | Method | Path | Who | Description |
 | --- | --- | --- | --- |
