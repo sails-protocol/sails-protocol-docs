@@ -107,3 +107,7 @@ Detection only: messages are never blocked, changed, or delayed. Your user decid
 ## Availability and limits
 
 Agent calls need a session, and the node must have its local model available. Each call runs real inference, so they share a stricter rate limit. On a `429`, the SDK throws `SailsRateLimitError`; agent calls are `POST` requests, so the SDK never retries them automatically — back off and retry yourself.
+
+## Ecosystem research
+
+For broader integration fit analysis, including exploratory machine-to-machine payments, see [Ecosystem Integrations](https://satsails.gitbook.io/satsails-docs/developer-resources/ecosystem_integrations). The research discussion is not an SDK availability statement and does not authorize agent spending.
