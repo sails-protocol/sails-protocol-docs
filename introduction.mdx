@@ -30,7 +30,7 @@ The **Sails P2P Trading SDK** (`@satsails/p2p-trading-sdk`) is the first develop
   </Card>
 
   <Card title="AI-assisted trading" icon="robot" href="/guides/ai-agents">
-    Draft intents and offers from plain language and pre-check risk with local AI (QVAC), then match within limits the user declared. The user always approves.
+    Draft intents and offers from plain language and pre-check risk with local AI (QVAC), then match within limits the user declared. The integrating application must obtain explicit participant approval before submitting a separate trade admission request.
   </Card>
 </CardGroup>
 
@@ -54,8 +54,8 @@ See [Architecture](/architecture) for how they fit together.
 | **OpenSettlement** | Pluggable escrow providers, signing rounds, disputes, arbitration, payout addresses |
 | **OpenReputation** | Outcome-based trust scores, ratings, and vouches |
 | **OpenProof** | The `Claim → Proof → Verification` chain for payment and dispute evidence |
-| **OpenAgents** | Local-AI assistance and capability grants |
-| **OpenFinance** | Future: lending, swaps, and yield intents reusing the same layers |
+| **OpenAgents** | Local-AI assistance; capability grants are handled by the cross-cutting Capability Registry |
+| **OpenFinance** | Roadmap only: lending, swaps and yield intents; no production product availability is established |
 
 ## Principles
 
