@@ -68,7 +68,7 @@ The `sails-integration-starter` is a standalone Next.js integration example with
   </Step>
 </Steps>
 
-The starter also ships two standalone scripts that run complete protocol flows end-to-end against a real node:
+The starter includes two standalone example scripts intended to exercise protocol flows against a local node. Verify the current checkout and package versions; the outstanding [SDK/example correction PR #371](https://github.com/sails-protocol/Sails-Protocol/pull/371) must not be treated as released behavior:
 
 | Script | What it does |
 |---|---|
@@ -125,6 +125,8 @@ The SDK ships with complete TypeScript types generated from the source. No `@typ
 ## Optional dependencies
 
 `@aws-sdk/client-kms` is an optional peer dependency of `@satsails/p2p-trading-sdk`. You only need it if your own code uses the KMS-backed signing helpers; everything else works without it.
+
+For longer-term compiler/runtime and wallet-kit direction, see [SNEA](https://satsails.gitbook.io/satsails-docs/engineering-practices/sails_native_execution_architecture). Strategic targets are not current installation requirements.
 
 ## Versioning
 
