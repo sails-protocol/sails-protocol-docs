@@ -148,6 +148,10 @@ const token = client.getSessionToken();
 client.setSessionToken(token); // restore only from appropriate secure storage
 ```
 
+## Recover from authentication failure
+
+If the login challenge expires or is consumed, request a fresh challenge for the same registered key. Registration and login sign different messages; do not reuse a registration signature for login. Restoring a session token is not key recovery, and a new session does not resolve an earlier uncertain financial request. See [Troubleshooting](/guides/troubleshooting#diagnose-identity-and-signer-failures).
+
 ## WebSocket tickets
 
 Browser WebSocket APIs cannot set a custom `Authorization` header on an upgrade, so WebSocket channels authenticate with a ticket instead of the session token:
