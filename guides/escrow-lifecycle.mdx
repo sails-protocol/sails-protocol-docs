@@ -146,82 +146,40 @@ Nodes can require both parties to approve a release before it runs (`approveRele
 
 ## Recovery and uncertain execution
 
-A missing response does not prove failure. First identify the exact pending operation and provider-specific durable evidence; never create a different economic disposition merely because the previous response was lost.
+If a settlement request times out or the connection drops, preserve the escrow ID and the exact pending round ID when applicable. Do not infer failure from a missing response or create a replacement economic operation.
 
 ```mermaid
 flowchart TD
-    A["Interrupted execution"] --> B["Read durable operation and provider evidence"]
-    B --> C{"Provider-specific recovery"}
-    C -->|MULTISIG| D["Observe exact transaction and chain evidence"]
-    C -->|WDK USDT EVM| E{"Recorded attempt status?"}
-    C -->|Ark or Safe| F{"Recorded finalization status?"}
-    D --> G{"Outcome established?"}
-    G -->|Yes| H["Reconcile same operation"]
-    G -->|No| I["Preserve uncertainty; apply rail-specific recovery"]
-    E -->|CONFIRMED| H
-    E -->|SUBMITTED| J["Query recorded transaction receipt"]
-    J -->|Success receipt| H
-    J -->|No receipt| I
-    J -->|Reverted receipt| K["Evaluate permitted retry of same operation"]
-    E -->|SUBMISSION_UNKNOWN| L["Manual reconciliation; no automatic resubmission"]
-    F -->|CONFIRMED| H
-    F -->|SUBMITTED or SUBMISSION_UNKNOWN| L
+    A[Settlement response lost] --> B[Read escrow status and applicable pending round]
+    B --> C{Outcome independently established?}
+    C -->|Yes| D[Refresh application state using recorded outcome]
+    C -->|No| E[Preserve unresolved state]
+    E --> F[Request node operator reconciliation]
+    F --> G{Same operation retry explicitly permitted?}
+    G -->|Yes| H[Follow provider-specific authorized flow]
+    G -->|No or unknown| I[Do not resubmit]
 ```
 
-| Provider | Recovery boundary |
+Use `client.settlement.get(escrowId)` and, for signing flows, `client.settlement.getPendingTransaction(escrowId)`. These reads are not independent chain verification or authorization to retry. Preserve the request context and any returned transaction identifier for support. Do not present an unresolved operation as failed, completed or refundable merely from a timeout.
+
+| Provider | What the integrating application must know |
 | --- | --- |
-| `MULTISIG` | The same signed Bitcoin transaction has the same txid. Once broadcast may have occurred, an error or absence from one explorer does not prove non-submission. Reconcile chain evidence; some cases require manual review. |
-| `WDK_USDT_EVM` | Testnet-only custodial reference. A recorded transaction hash in `SUBMITTED` allows receipt checks; a successful receipt permits resumption without another transfer. A verified reverted receipt can permit a new attempt of the same operation under the applicable guards. `SUBMISSION_UNKNOWN` without a hash blocks automatic resubmission. |
-| `LIGHTNING_HODL` | Existing escrows only. The implementation records a successful finalize response as `CONFIRMED`; this is not independent evidence of chain finality. Unresolved submission requires manual review. |
-| `SAFE_GUARD_EVM` | Bundler acceptance is `SUBMITTED`, not on-chain confirmation. No live-verified automated external reconciliation is implemented for this provider. Unresolved submission blocks automatic retry. |
-
-The diagram is a recovery checklist, not a new universal state machine. It covers previously attempted operations, not every preparation or first-submission path. A recorded `CONFIRMED` status must be interpreted according to its provider's evidence semantics. Separate capability, destination, ruling and signing checks still apply. Bitcoin Gen-1 MULTISIG has no unilateral on-chain timelock recovery.
-
-Sources: [Issue #240](https://github.com/sails-protocol/Sails-Protocol/issues/240), [Issue #299](https://github.com/sails-protocol/Sails-Protocol/issues/299), [WDK execution truth](https://github.com/sails-protocol/Sails-Protocol/blob/main/src/modules/open-settlement/wdk-execution-truth.ts), [signature-collection finalization truth](https://github.com/sails-protocol/Sails-Protocol/blob/main/src/modules/open-settlement/signature-collection-finalization-truth.ts).
+| MULTISIG | Reconcile the exact Bitcoin transaction against chain evidence. A missing explorer result does not establish non-submission. |
+| WDK_USDT_EVM | Testnet-only custodial reference. Unresolved submission requires reconciliation; do not send another transfer. |
+| LIGHTNING_HODL | Existing escrows only. A recorded successful finalize response is not independent chain finality. |
+| SAFE_GUARD_EVM | Candidate only. Bundler acceptance is not chain confirmation. Unresolved submission requires manual review. |
 
 ## WDK terminal-state recovery after restart
 
-The server-custodial testnet WDK reference has a separate read-only evidence reconciliation path for terminal escrows missing a settlement result. It never initiates a new transfer. For RELEASE and REFUND, it independently derives the expected destination and checks the full locked amount. For SPLIT, it checks both recorded legs, independently derives their destinations and compares their summed amounts to the locked amount. The original split ratio is not independently reconstructed by this recovery path.
+The operator's terminal reconciler does not initiate transfers. RELEASE/REFUND require corroborated destination and full amount; SPLIT requires evidence of both legs, matching destinations and the full aggregate amount. The original split ratio is not independently reconstructed. If either leg is unresolved, do not initiate a replacement.
 
-```mermaid
-flowchart TD
-    A[Terminal WDK escrow without result] --> B{Operation}
-    B -->|RELEASE or REFUND| C[Derive destination and full amount]
-    B -->|SPLIT| D[Derive both destinations]
-    C --> E{Transfer confirmed and matches?}
-    D --> F{Both legs confirmed and match destinations?}
-    F -->|Yes| G{Recorded amounts sum to locked amount?}
-    E -->|Yes| H[Persist result using write-once guard]
-    G -->|Yes| H
-    E -->|No| M[Manual review]
-    F -->|No| M
-    G -->|No| M
-    H --> I{Integrity conflict?}
-    I -->|Yes| M
-    I -->|No| J[Idempotent completion effects]
-```
-
-For SPLIT, the recovered result records the buyer hash first and seller hash second. If a destination has changed since execution, a mismatch requires manual review. An incomplete split never authorizes automatic resubmission of either leg by this reconciler. This is distinct from the guarded live-operation retry path described above. See [#250](https://github.com/sails-protocol/Sails-Protocol/issues/250), [#251](https://github.com/sails-protocol/Sails-Protocol/issues/251) and the [reconciliation implementation](https://github.com/sails-protocol/Sails-Protocol/blob/main/src/modules/open-settlement/escrow-settlement-reconciliation.service.ts). Code presence does not establish production homologation.
+For internal algorithm and evidence requirements, see [reconciliation source](https://github.com/sails-protocol/Sails-Protocol/blob/main/src/modules/open-settlement/escrow-settlement-reconciliation.service.ts), [#250](https://github.com/sails-protocol/Sails-Protocol/issues/250), [#251](https://github.com/sails-protocol/Sails-Protocol/issues/251) and [GitBook Destination Authority](https://satsails.gitbook.io/satsails-docs/architecture-overview/destination_authority_architecture). These are implementation references, not production eligibility.
 
 ## Ark and Safe terminal-state recovery
 
-For existing LIGHTNING_HODL (Arkade) escrows and the SAFE_GUARD_EVM candidate, the terminal reconciler is limited to RELEASE and REFUND. It consumes previously persisted finalization evidence, not a live external query. Neither a bundler-accepted SUBMITTED attempt nor SUBMISSION_UNKNOWN is sufficient for automatic convergence.
+The operator's RELEASE/REFUND reconciler consumes durable evidence tied to the current pending round; it does not query external finality or submit a replacement. A missing or inconsistent result requires manual review. Do not automatically undo terminal status or retry unresolved submissions.
 
-```mermaid
-flowchart TD
-    A[Terminal escrow without settlement result] --> B{Release or refund?}
-    B -->|Yes| C{Finalization attempt matches current pending round?}
-    C -->|Yes| D{Recorded CONFIRMED with transaction hash?}
-    D -->|Yes| E[Persist result bound to pending round]
-    E --> F{Integrity conflict?}
-    F -->|No| G[Idempotent completion effects]
-    B -->|No| M[Manual review]
-    C -->|No| M
-    D -->|No| M
-    F -->|Yes| M
-```
-
-A missing attempt, missing pending round, mismatched operation identity, missing hash, unresolved status or conflicting result requires manual review. The reconciler does not submit a replacement transaction or automatically undo a terminal state. Ark's recorded successful finalization is not independent chain finality; Safe bundler acceptance is not confirmation. See [Issue #240](https://github.com/sails-protocol/Sails-Protocol/issues/240) and [terminal reconciliation source](https://github.com/sails-protocol/Sails-Protocol/blob/main/src/modules/open-settlement/escrow-settlement-reconciliation.service.ts). This bounded implementation is not production homologation.
+For engineering details, see [#240](https://github.com/sails-protocol/Sails-Protocol/issues/240) and the [reconciliation source](https://github.com/sails-protocol/Sails-Protocol/blob/main/src/modules/open-settlement/escrow-settlement-reconciliation.service.ts).
 
 ## Retiring a pending signing round
 
