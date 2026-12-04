@@ -109,6 +109,30 @@ The server decides the contest deadline using its database clock at the locked t
 
 An advisory proposal does not supply settlement authority. An applicable signed ruling and the provider-specific execution requirements must be satisfied. Automated proposals are off unless the node enables them.
 
+## Arbiter workspace
+
+Use the authenticated arbiter's own session to discover assigned cases:
+
+```typescript
+const page = await arbiter.settlement.listDisputes({ limit: 10, offset: 0 });
+for (const assigned of page.disputes) {
+  // Render an assigned case in the private workspace.
+  console.log(assigned.id, assigned.status);
+}
+```
+
+Use `hasMore` and an increasing offset to request additional pages; refresh when assignments change. The list includes all statuses and is not a snapshot. Read the current dispute again before requesting a signature, and treat server authorization as authoritative.
+
+```mermaid
+flowchart TD
+    A[Authenticate arbiter] --> B[List assigned cases]
+    B --> C[Select case and read current dispute]
+    C --> D[Review evidence and current assignment]
+    D --> E[Request explicit signed ruling]
+    E --> F[Submit to node for authority checks]
+    F --> G[Refresh dispute and inspect execution separately]
+```
+
 ## Arbiter ruling
 
 The assigned arbiter resolves with their wallet. The SDK builds the canonical decision (dispute, escrow, appeal round, arbiter, ruling, split share, and timestamp) and asks the wallet to sign it:
