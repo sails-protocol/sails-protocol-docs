@@ -218,13 +218,13 @@ Moves the escrow to `DISPUTED`, persists the dispute, and assigns an arbiter.
 
 **`POST /v1/settlement/disputes/:id/evidence`**
 
-Same item shape as above, plus an optional `idempotencyKey` (up to 200 characters) so a retry never records the same evidence twice. Allowed while the dispute is `OPENED` or `EVIDENCE_SUBMITTED`; moves it to `EVIDENCE_SUBMITTED`. If the node has automated resolution enabled, this can trigger an automated proposal — the response is always just the updated dispute.
+Same item shape as above, plus an optional `idempotencyKey` (up to 200 characters) to reconcile an identical logical submission. A completed replay returns the current dispute record; changed evidence descriptors are not identical requests. An uncertain outcome requires reconciliation, not a new key. Allowed while the dispute is `OPENED` or `EVIDENCE_SUBMITTED`; moves it to `EVIDENCE_SUBMITTED`. If the node has automated resolution enabled, this can trigger an automated proposal — the response is always just the updated dispute.
 
 ### Contest an automated proposal
 
 **`POST /v1/settlement/disputes/:id/contest`**
 
-While a dispute is `AUTO_PROPOSED` and before its `autoResolutionDeadline`, either party can reject the proposal. The dispute returns to `EVIDENCE_SUBMITTED` and the already-assigned arbiter decides. After the deadline, returns `400`.
+While a dispute is `AUTO_PROPOSED` and before its `autoResolutionDeadline`, either party can reject the proposal. The dispute returns to `EVIDENCE_SUBMITTED` and the already-assigned arbiter decides. The authoritative deadline comparison uses the database clock after acquiring the dispute row lock; equality permits contest. A closed window or superseded proposal returns `400`. Refresh the dispute after an uncertain response.
 
 ### Resolve (arbiter)
 
@@ -262,7 +262,7 @@ Either party can reopen a `RESOLVED` dispute for a larger, reputation-weighted p
 
 **`GET /v1/settlement/disputes/:id/semantic-record?appealRound=N`**
 
-Returns the durable ruling record for a given appeal round. Only the trade's parties can read it.
+Returns the durable ruling record for the explicitly requested appeal round. Only the trade's parties can read it; assigned arbiters have no implicit historical read access. HTTP 404 for a missing record is distinct from a successful record containing `conditionResult: UNKNOWN`. This endpoint does not prove provider execution.
 
 ### Recover an expired escrow
 
