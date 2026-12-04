@@ -159,6 +159,8 @@ Reconciliation uses durable state and provider observations to determine what ha
 
 For WDK, a recorded submitted transaction can be checked by receipt; an unknown submission without a hash blocks automatic resubmission. For existing Ark escrows and the Safe candidate, unresolved finalization requires manual review; bundler acceptance is not chain confirmation. For Bitcoin MULTISIG, reconcile the exact transaction against chain evidence rather than assuming an explorer error means failure. See the [provider-specific recovery diagram](/guides/escrow-lifecycle#recovery-and-uncertain-execution).
 
+For WDK terminal-state restart recovery, RELEASE/REFUND require corroborated destination and full amount; SPLIT requires both legs confirmed, matching destinations and a recorded amount sum equal to the locked amount. The terminal reconciler never sends a new transfer. See the [WDK recovery flow](/guides/escrow-lifecycle#wdk-terminal-state-recovery-after-restart). The WDK reference remains production-ineligible.
+
 See the [Escrow Lifecycle guide](/guides/escrow-lifecycle) for the full walkthrough and the [Settlement API](/api/settlement) for every endpoint.
 
 ## Further architecture reading
