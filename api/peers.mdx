@@ -105,3 +105,7 @@ The route checks trade participation before deriving and joining the trade-scope
 <Warning>
   Broadcasting doesn't publish the offer to the HTTP offer book. Publish it with `POST /v1/liquidity/offers` first if you want it discoverable through both.
 </Warning>
+
+## Protocol architecture
+
+See [Core Architecture](https://satsails.gitbook.io/satsails-docs/architecture-overview/core_architecture) and [ADR-008](https://satsails.gitbook.io/satsails-docs/architecture-decisions/adr-008-portable-identity-market-ownership) for the distinction between replaceable transport and external identity. Neither transport connectivity nor a future external identity binding confers settlement authority.
