@@ -227,7 +227,7 @@ The hook returns a standard `UseQueryResult<DiscoverResult>`. `DiscoverResult` c
 Fetches a participant's reputation score and leaderboard, and exposes `rate` and `vouchFor` mutations.
 
 ```tsx
-import { useSailsReputation } from '@satsails/sdk-react';
+import { useSailsReputation, ReputationBadge } from '@satsails/sdk-react';
 
 function ReputationPanel({ participantId }: { participantId: string }) {
   const { query, rate } = useSailsReputation(participantId);
@@ -294,6 +294,8 @@ function CapabilitiesPanel({ participantId }: { participantId: string }) {
 
 ---
 
+The list excludes revoked records but does not filter all expired grants; the effective authorization check is separate. Do not label every returned row as an active permission.
+
 ## `useSailsProof`
 
 Wraps RFC-006/RFC-007 proof operations — asserting claims, submitting evidence, issuing verification nonces, verifying proofs, and reading evidence bundles.
@@ -302,7 +304,7 @@ Wraps RFC-006/RFC-007 proof operations — asserting claims, submitting evidence
 import { useSailsProof } from '@satsails/sdk-react';
 
 function ProofPanel({ claimId }: { claimId: string }) {
-  const { getEvidenceBundle, assertClaim, submitProof } = useSailsProof(claimId, undefined);
+  const { getEvidenceBundle, assertClaim } = useSailsProof(claimId, undefined);
 
   const bundle = getEvidenceBundle.data;
 
