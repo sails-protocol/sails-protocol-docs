@@ -179,6 +179,30 @@ The diagram is a recovery checklist, not a new universal state machine. It cover
 
 Sources: [Issue #240](https://github.com/sails-protocol/Sails-Protocol/issues/240), [Issue #299](https://github.com/sails-protocol/Sails-Protocol/issues/299), [WDK execution truth](https://github.com/sails-protocol/Sails-Protocol/blob/main/src/modules/open-settlement/wdk-execution-truth.ts), [signature-collection finalization truth](https://github.com/sails-protocol/Sails-Protocol/blob/main/src/modules/open-settlement/signature-collection-finalization-truth.ts).
 
+## WDK terminal-state recovery after restart
+
+The server-custodial testnet WDK reference has a separate read-only evidence reconciliation path for terminal escrows missing a settlement result. It never initiates a new transfer. For RELEASE and REFUND, it independently derives the expected destination and checks the full locked amount. For SPLIT, it checks both recorded legs, independently derives their destinations and compares their summed amounts to the locked amount. The original split ratio is not independently reconstructed by this recovery path.
+
+```mermaid
+flowchart TD
+    A[Terminal WDK escrow without result] --> B{Operation}
+    B -->|RELEASE or REFUND| C[Derive destination and full amount]
+    B -->|SPLIT| D[Derive both destinations]
+    C --> E{Transfer confirmed and matches?}
+    D --> F{Both legs confirmed and match destinations?}
+    F -->|Yes| G{Recorded amounts sum to locked amount?}
+    E -->|Yes| H[Persist result using write-once guard]
+    G -->|Yes| H
+    E -->|No| M[Manual review]
+    F -->|No| M
+    G -->|No| M
+    H --> I{Integrity conflict?}
+    I -->|Yes| M
+    I -->|No| J[Idempotent completion effects]
+```
+
+For SPLIT, the recovered result records the buyer hash first and seller hash second. If a destination has changed since execution, a mismatch requires manual review. An incomplete split never authorizes automatic resubmission of either leg by this reconciler. This is distinct from the guarded live-operation retry path described above. See [#250](https://github.com/sails-protocol/Sails-Protocol/issues/250), [#251](https://github.com/sails-protocol/Sails-Protocol/issues/251) and the [reconciliation implementation](https://github.com/sails-protocol/Sails-Protocol/blob/main/src/modules/open-settlement/escrow-settlement-reconciliation.service.ts). Code presence does not establish production homologation.
+
 ## Retiring a pending signing round
 
 Only the seller can withdraw a cooperative MULTISIG round that is not fully signed. Pass the exact round ID; do not assume cancellation revokes signatures already shared:
