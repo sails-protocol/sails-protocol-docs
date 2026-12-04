@@ -160,3 +160,7 @@ Reconciliation uses durable state and provider observations to determine what ha
 For WDK, a recorded submitted transaction can be checked by receipt; an unknown submission without a hash blocks automatic resubmission. For existing Ark escrows and the Safe candidate, unresolved finalization requires manual review; bundler acceptance is not chain confirmation. For Bitcoin MULTISIG, reconcile the exact transaction against chain evidence rather than assuming an explorer error means failure. See the [provider-specific recovery diagram](/guides/escrow-lifecycle#recovery-and-uncertain-execution).
 
 See the [Escrow Lifecycle guide](/guides/escrow-lifecycle) for the full walkthrough and the [Settlement API](/api/settlement) for every endpoint.
+
+## Further architecture reading
+
+For protocol-level economic and destination authority, see [Destination Authority](https://satsails.gitbook.io/satsails-docs/architecture-overview/destination_authority_architecture), [ADR-005](https://satsails.gitbook.io/satsails-docs/architecture-decisions/adr-005-ruling-generation-economic-disposition-authority) and [Protocol Economy](https://satsails.gitbook.io/satsails-docs/economics/protocol_economy) in GitBook. The [Generation 2 Bitcoin candidate](https://satsails.gitbook.io/satsails-docs/protocol-rfcs/rfc-024-generation-2-bitcoin-settlement-candidate) and [Signing Federation](https://satsails.gitbook.io/satsails-docs/visual-architecture/sails_signing_federation) are architecture reading, not available integration contracts.
