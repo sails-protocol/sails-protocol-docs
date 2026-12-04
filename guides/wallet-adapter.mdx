@@ -7,7 +7,7 @@ description: "Integrate wallet signing, addresses and capability declarations th
 The `WalletAdapter` interface is how you plug your existing wallet infrastructure into Sails Protocol. Pass your adapter to `SailsClient` to use its wallet helpers. Wallet-backed identity methods accept a signing adapter explicitly. The interface is transport- and chain-agnostic, but actual asset, signing and settlement support must be verified separately.
 
 <Note>
-  The `wallet` parameter is optional. You can use Ed25519 keypairs directly — without a `WalletAdapter` — for simple integrations. The `WalletAdapter` is needed for hardware wallets, non-custodial on-chain signing flows, and any integration where raw secret keys must never leave the signing device.
+  The `wallet` parameter is optional. You can use Ed25519 keypairs directly — without a `WalletAdapter` — for simple integrations. Use an appropriate signing adapter when integrating hardware wallets or external signers. Non-custodial settlement can also use dedicated transaction-signing interfaces; the generic WalletAdapter alone does not establish custody guarantees.
 </Note>
 
 ## The Interface
@@ -44,7 +44,7 @@ interface WalletAdapter {
 Start with a minimal implementation that delegates each method to your existing wallet's API. The key constraints are:
 
 - `getBalance()` must return a **decimal string** (e.g. `'0.5'`), never a JavaScript number
-- `getAddress()` returns one address per asset. Settlements pay the participant's **registered payout address** (`settlement.setPayoutAddress()`), so register this address there before trading
+- `getAddress()` returns one address per asset. Register payout addresses with `settlement.setPayoutAddress()` where applicable; destination authority and committed settlement destinations follow the provider-specific contract. Updating a registered address does not automatically redirect an already committed outcome
 - `signMessage()` must produce an Ed25519 signature over the raw `Uint8Array` challenge — this is what `identity.authenticateWithWallet()` uses
 
 ```typescript
@@ -147,11 +147,11 @@ Grants are your own recorded consent, not something the wallet declaration deriv
   <Card title="Direct Ed25519 Keypairs" icon="key" href="/guides/p2p-trade">
     Simpler setup. Use `identity.create()` and `identity.authenticate()` with a keypair object. Best for scripts, bots, and integrations where holding a key in memory is acceptable.
   </Card>
-  <Card title="WalletAdapter" icon="wallet" href="/guides/wallet-adapter">
-    A correctly implemented adapter can keep keys inside its signing environment. Verify the underlying wallet's custody and signing guarantees. Required for `identity.authenticateWithWallet()`.
+  <Card title="WalletAdapter" icon="wallet">
+    A correctly implemented adapter can keep keys inside its signing environment. Verify the underlying wallet's custody and signing guarantees. Wallet-backed authentication requires a compatible message signer, not necessarily every WalletAdapter method.
   </Card>
 </CardGroup>
 
 ## External signer direction
 
-ADR-008 separates future Pubky signer bindings, Sails participant keys and wallet/escrow keys. The current WalletAdapter does not implement Pubky integration. See [Pubky and portable identity](/concepts/pubky).
+ADR-008 separates future Pubky signer bindings, Sails participant keys and wallet/escrow keys. The current WalletAdapter does not implement Pubky integration. See [Pubky and portable identity](/concepts/pubky). For wallet-kit independence and future targets (including BDK, LDK, Breez and Spark), consult [SNEA](https://satsails.gitbook.io/satsails-docs/engineering-practices/sails_native_execution_architecture); these targets are not published adapter availability.
