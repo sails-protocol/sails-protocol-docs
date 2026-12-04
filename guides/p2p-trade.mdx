@@ -41,6 +41,8 @@ const offer = await seller.liquidity.publish({
 });
 ```
 
+The literal idempotency key is illustrative for one logical publication. Generate and persist a unique key per new offer in your application; reuse it only with unchanged terms for that attempt. If publication is interrupted, consult [offer recovery](/api/liquidity#recover-an-interrupted-offer-publication). An offer in the local book does not prove cross-node delivery or reserved capacity.
+
 ## 2. Buyer: find an offer and open a trade
 
 ```typescript
@@ -57,7 +59,7 @@ const trust = await buyer.reputation.get(detail.seller.id);
 const trade = await buyer.openp2p.trade(chosen.id, '0.01', 'trade-example-1');
 ```
 
-Reuse the idempotency key only for the same logical request; reconcile unknown outcomes before creating another trade. A committed trade is not proof of escrow funding. The current payment-account trust limit is computed but not enforced as an economic admission limit (see [Issue #235](https://github.com/sails-protocol/Sails-Protocol/issues/235)).
+The literal trade key is also illustrative for one attempt. Reuse the idempotency key only for the same logical request; reconcile unknown outcomes before creating another trade. A committed trade is not proof of escrow funding. The current payment-account trust limit is computed but not enforced as an economic admission limit (see [Issue #235](https://github.com/sails-protocol/Sails-Protocol/issues/235)).
 
 Prefer to describe what you want in plain language? See [AI Agents](/guides/ai-agents) for intent drafts and `proposeTrade()`.
 
