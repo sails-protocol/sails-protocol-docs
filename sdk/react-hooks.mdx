@@ -306,12 +306,12 @@ import { useSailsProof } from '@satsails/sdk-react';
 function ProofPanel({ claimId }: { claimId: string }) {
   const { getEvidenceBundle, assertClaim } = useSailsProof(claimId, undefined);
 
-  const bundle = getEvidenceBundle.data;
+  // Current SDK type differs from the REST response; validate the returned shape before reading it.
+  const bundle: unknown = getEvidenceBundle.data;
 
   return (
     <div>
-      <p>Claim type: {bundle?.claim.claimType}</p>
-      <p>Proofs submitted: {bundle?.proofs.length}</p>
+      <p>Evidence bundle: {bundle ? 'Received — validate response shape' : 'Not loaded'}</p>
       <button onClick={() => assertClaim.mutate({
         claimType: 'payment_sent',
         assertion: { amount: '500.00', currency: 'BRL' },
@@ -325,7 +325,7 @@ function ProofPanel({ claimId }: { claimId: string }) {
 
 | Field | Type | Description |
 |---|---|---|
-| `getEvidenceBundle` | `UseQueryResult<EvidenceBundle>` | Fetches the full evidence bundle for `claimId`. Disabled when `claimId` is `undefined`. |
+| `getEvidenceBundle` | `UseQueryResult<EvidenceBundle>` | Fetches the claim-scoped bundle. The SDK type declares a `claim` wrapper, but the service returns the claim directly with nested proofs and verifications. Validate the response shape; disabled when `claimId` is `undefined`. |
 | `assertClaim` | mutation | Calls `proof.assertClaim(input)` — requires session; current hook declares `Proof`, but the server returns a Claim record. |
 | `submitProof` | mutation | Calls `proof.submitProof(input)` — requires session |
 | `issueVerificationNonce` | mutation | Calls `proof.issueVerificationNonce(proofId)` — requires session |
