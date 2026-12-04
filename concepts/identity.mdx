@@ -117,3 +117,7 @@ const me = await client.identity.me();
 <Tip>
   Your participant ID and public key are public information — share them with counterparties only as needed. Keep private keys, session tokens and single-use tickets secret. Public identifiers can also reveal correlations between activities; share them only as appropriate. Your public key is how others verify your signatures and look up your reputation score.
 </Tip>
+
+## Portable identity direction
+
+Pubky is the prioritized external identity integration, not a replacement for the Sails Participant. ADR-008 is accepted direction, not implemented. See [Pubky and portable identity](/concepts/pubky) for device binding, recovery and key separation.
