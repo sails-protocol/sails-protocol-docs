@@ -40,6 +40,23 @@ Sails Protocol is built from nine composable primitives. The protocol models fin
 
 For protocol-level semantics, consult the [Semantic Kernel](https://satsails.gitbook.io/satsails-docs/protocol-fundamentals/semantic_kernel) and [Core Architecture](https://satsails.gitbook.io/satsails-docs/architecture-overview/core_architecture). These integration examples are not normative definitions.
 
+## Integration boundaries
+
+```mermaid
+flowchart TD
+    A[Standalone intent] --> B[Coordinated declaration]
+    B --> C[Optional bounded discovery or proposal]
+    C --> D[Candidate offer]
+    D --> E[Explicit approval in integrating application]
+    E --> F[Separate trade admission request]
+    F --> G[Durable trade and trade intent]
+    G --> H[Separate escrow and authorization checks]
+    H --> I[Provider-specific execution]
+    I --> J[Observed evidence and reconciliation]
+```
+
+This is an integration-oriented conceptual sequence, not a universal state machine. An intent or proposal does not reserve liquidity or authorize settlement. See [Trade admission](/api/trades#open-a-trade).
+
 ## How They Compose: A Full Trade
 
 The following conceptual walkthrough shows how the primitives compose. It is not a production-readiness claim or an executable funding tutorial.
