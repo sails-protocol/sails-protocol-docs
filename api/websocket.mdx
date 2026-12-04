@@ -133,6 +133,37 @@ channel.onConnectionStateChange((state) => {
   The SDK emits `open` before sending `JOIN_TRADE`; the server currently has no dedicated join acknowledgement to the joining socket. Do not treat connection state as subscription confirmation. Handle `ERROR` frames and reconcile persisted messages. Live `NEW_MESSAGE` payloads use `messageId` and `timestamp`, while history uses `id` and `createdAt`. Normalize these identifiers and deduplicate when merging live events with REST history; timestamp-only catch-up is not proof of gap-free delivery.
 </Note>
 
+## Merge live messages with history
+
+Normalize the two message shapes before inserting them into your application's message list:
+
+```typescript
+channel.onMessage((message) => {
+  upsertById({
+    id: message.messageId,
+    senderId: message.senderId,
+    content: message.content,
+    msgType: message.msgType,
+    createdAt: message.timestamp,
+  });
+});
+```
+
+Here `upsertById` is your application's own deduplication function, not an SDK method. History records already use `id` and `createdAt`. Keep the message cache scoped to the authenticated participant, node and trade. Do not deduplicate distinct messages solely by timestamp or content.
+
+```mermaid
+flowchart TD
+    A[Live NEW_MESSAGE] --> B[Normalize messageId and timestamp]
+    C[REST history or reconciliation] --> D[Use persisted id and createdAt]
+    B --> E[Merge by message ID within trade]
+    D --> E
+    E --> F[Render messages]
+    G[Connection interrupted] --> H[Reconnect and reconcile]
+    H --> C
+```
+
+A repeated event with the same message ID is not a new message. Conversely, two different IDs with identical content may represent two persisted messages. Offset pagination can shift while new records are added; neither pagination nor a timestamp-only cursor guarantees a gap-free snapshot. Reconcile again when necessary.
+
 ## Catching up after a disconnection
 
 If your client was offline, fetch what you missed from the node's durable record instead of relying on the socket:
