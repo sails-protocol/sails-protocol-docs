@@ -14,7 +14,11 @@ OpenProof records claims, evidence and verification verdicts. A receipt or hash 
 flowchart TD
     A[Participant assertion] --> B[Claim record]
     B --> C[Proof and evidence payload]
-    C --> D[Verification verdict]
+    C --> V[Request single-use verification nonce]
+    V --> Y[Submit scoped verdict]
+    Y --> Z{Nonce atomically consumed?}
+    Z -->|Yes| D[Persist verification verdict]
+    Z -->|No| R[Reject submission]
     C --> E[Optional media attachment]
     E --> S[Check authenticated economic scope]
     S --> F[Verify signature over media digest]
@@ -126,11 +130,15 @@ Issue a single-use nonce before submitting a verification verdict. The nonce is 
 
 ```json
 {
-  "nonce": "nonce_a1b2c3d4"
+  "success": true,
+  "data": {
+    "nonce": "<64-character hex nonce>",
+    "expiresIn": 120
+  }
 }
 ```
 
-The nonce is atomically consumed per proof; concurrent submissions using the same nonce cannot both create verdicts. Request a fresh nonce for each verdict. Issuance and verification both check economic-scope access.
+The HTTP 200 response includes `expiresIn` in seconds (the value above is illustrative; use the actual response). The SDK unwraps `data`, but its current return type declares only `nonce`. The nonce is atomically consumed per proof; concurrent submissions using the same nonce cannot both create verdicts. Request a fresh nonce for each verdict. Issuance and verification both check economic-scope access.
 
 ---
 
@@ -163,12 +171,16 @@ Submit a verification verdict for a proof. This records whether you — as an au
 ```json
 {
   "verdict": "ACCEPTED",
-  "nonce": "nonce_a1b2c3d4",
+  "nonce": "<nonce returned by verify-nonce>",
   "reason": "Receipt URL matches the agreed PIX amount and recipient."
 }
 ```
 
 ---
+
+### Response
+
+HTTP 201 returns `{ success: true, data: verification }`. The verification record contains `id`, `proofId`, `verifiedBy`, `verdict`, nullable `reason` and `verifiedAt`. The nonce is not persisted in this record. If a submission response is lost, inspect the claim bundle before requesting another nonce and submitting another verdict; a fresh nonce does not deduplicate an earlier write.
 
 ## POST /v1/proof/proofs/:id/evidence
 
@@ -240,7 +252,7 @@ Retrieve the full evidence bundle for a single claim, including the claim itself
 
 ### Response shape
 
-The current service returns the claim record directly in the HTTP success envelope, with a nested `proofs` array and each proof's nested `verifications`. It does not return separate top-level `claim`, `proofs` and `verifications` arrays. Integrators should distinguish this route from the trade-level aggregate; check the SDK type against the actual response.
+The current service returns the claim record directly in the HTTP success envelope, with a nested `proofs` array and each proof's nested `verifications`. It does not return separate top-level `claim`, `proofs` and `verifications` arrays. Nested verification records use `verifiedAt`, nullable `reason`, and no persisted `nonce`; the current SDK `EvidenceBundle` declaration differs on these fields. Integrators should distinguish this route from the trade-level aggregate; check the SDK type against the actual response.
 
 ---
 
