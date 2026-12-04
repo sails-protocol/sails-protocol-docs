@@ -223,9 +223,9 @@ await client.paymentAccounts.register(accountHash, 'PIX');
 
 | Method | Returns |
 | --- | --- |
-| `register(accountHash, paymentMethod)` | `PaymentAccount` (session, idempotent) |
+| `register(accountHash, paymentMethod)` | SDK declares `PaymentAccount`; server returns private owner record or `PublicPaymentAccount` for another owner's existing hash (session). |
 | `get(accountHash)` | `PublicPaymentAccount` — no owner identity; computed trust limit is not currently an enforced economic admission limit |
-| `sign(accountHash)` | `PaymentAccount` — attests a completed trade (session) |
+| `sign(accountHash)` | SDK declares `PaymentAccount`; server returns `PublicPaymentAccount`. Non-owner attestation, no completed-trade relationship check in current service (session). |
 
 ---
 
