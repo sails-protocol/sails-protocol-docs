@@ -4,7 +4,7 @@ sidebarTitle: "Quickstart"
 description: "Run a local Sails node, install the SDK, register two participants, publish an offer and exercise a simulated escrow lifecycle without real funds."
 ---
 
-This guide runs a complete trade with the Sails P2P Trading SDK against a local node: two participants register, one publishes an offer, the other opens a trade, they chat, and the escrow is locked, paid, and released. It uses only the SDK's public API.
+This guide illustrates a complete simulated trade with the Sails P2P Trading SDK against a local node: two participants register, one publishes an offer, the other opens a trade, they chat, and the escrow is locked, paid, and released. It uses only the SDK's public API.
 
 <Note>
   The local Docker setup defaults to `MOCK` when no escrow type is specified. This tutorial uses simulated settlement and moves no real funds. Explicit non-MOCK types resolve separately and have their own eligibility constraints. See [Settlement](/concepts/settlement).
@@ -63,7 +63,7 @@ This guide runs a complete trade with the Sails P2P Trading SDK against a local 
     </Warning>
   </Step>
   <Step title="Register the buyer's payout address">
-    Releases always pay out to the beneficiary's registered address for the asset — never to an address passed at release time. Register a disposable example address before trading. This address is for MOCK only; never send real funds to it:
+    For this simulated cooperative release, register the buyer's payout address. Other settlement paths have distinct destination-authority contracts; do not infer that updating a registered address changes a committed destination. Register a disposable example address before trading. This address is for MOCK only; never send real funds to it:
 
     ```typescript
     await buyer.settlement.setPayoutAddress({ asset: 'USDT_ERC20', address: '0x0000000000000000000000000000000000000001' });
@@ -138,6 +138,21 @@ This guide runs a complete trade with the Sails P2P Trading SDK against a local 
 <Tip>
   If capability enforcement is enabled in your local environment, follow the consent and grant flow immediately after authentication and before publishing or admitting a trade. The reference runtime is not approved for production. See [Capabilities](/api/capabilities).
 </Tip>
+
+## Request and recovery boundaries
+
+```mermaid
+flowchart TD
+    A[Generate one key per logical request] --> B[Submit offer or trade admission]
+    B --> C{Response known?}
+    C -->|Yes| D[Use returned durable identity]
+    C -->|No| E[Reconcile original request]
+    E --> F{Same request and supported idempotency?}
+    F -->|Yes| G[Reuse original key if retry permitted]
+    F -->|No or unresolved| H[Stop and investigate]
+```
+
+Offer and trade idempotency do not authorize retrying settlement. Keep the original participant/session context and reviewed terms; use a different key only for a distinct authorized request.
 
 ## Next steps
 
