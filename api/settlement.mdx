@@ -311,7 +311,7 @@ One address per `(participant, asset)`; registering again replaces it.
 
 ## Payment accounts
 
-A payment account is a hashed off-chain payment identity (for example a PIX key) that builds trust over time. Hash the raw identifier client-side with the SDK's `hashPaymentAccount()` — never send the raw value.
+A payment account is a hashed off-chain payment identity (for example a PIX key) that builds trust over time. Hash the raw identifier client-side with the SDK's `hashPaymentAccount()` — do not send the raw value to these trust endpoints. The helper hashes UTF-8 `paymentMethod:rawIdentifier` with SHA-256, without normalization or a salt. A deterministic hash is not anonymity or proof of account ownership; predictable identifiers can be guessed. Keep raw identifiers out of logs and public caches.
 
 <Warning>
   The reference implementation computes the payment-account trust limit, but does not enforce that limit in trade/escrow economic execution. Issue [#235](https://github.com/sails-protocol/Sails-Protocol/issues/235) owns this production blocker. A displayed limit is not proof of enforced eligibility; do not treat this as a production safety control.
@@ -321,7 +321,24 @@ A payment account is a hashed off-chain payment identity (for example a PIX key)
 | --- | --- | --- | --- |
 | POST | `/v1/settlement/payment-accounts` | Session | Register `{ accountHash, paymentMethod }`. Idempotent for an existing hash. |
 | GET | `/v1/settlement/payment-accounts/:accountHash` | — | Public trust view of an account (no owner identity) |
-| POST | `/v1/settlement/payment-accounts/:accountHash/sign` | Session | Attest a completed trade with this account |
+| POST | `/v1/settlement/payment-accounts/:accountHash/sign` | Session | Record a non-owner account attestation |
+
+### Response and trust boundaries
+
+Registration returns HTTP 201: the owner receives the full record; another caller registering an existing hash receives only the public projection. Registration does not transfer ownership. GET returns HTTP 200 with `accountHash`, `paymentMethod`, `signed`, `signedAt`, `firstUsedAt`, `completedTrades`, `chargebacks` and `tradeLimit`. The sign route returns HTTP 200 with the public projection because self-attestation is rejected. The SDK currently declares the private `PaymentAccount` type for both register and sign; do not assume private fields are present.
+
+The sign route takes no trade ID and the current service does not verify a completed trade relationship before setting the attestation flag. Treat this as an account-level attestation, not independently verified payment history or KYC. Repeating an attestation on an already signed account is a no-op for a non-owner.
+
+```mermaid
+flowchart TD
+    A[Hash identifier locally] --> B[Register or query hash]
+    B --> C{Registration by recorded owner?}
+    C -->|Yes| D[Private owner record]
+    C -->|No or public lookup| E[Public trust projection]
+    E --> F[Display computed trust limit]
+    F --> G[Not enforced economic admission]
+    H[Non-owner attestation] --> E
+```
 
 `paymentMethod` is one of `PIX`, `TED`, `BANK_TRANSFER`, `CRYPTO_DIRECT`, `LIGHTNING_DIRECT`, `CASH`, `OTHER`.
 
