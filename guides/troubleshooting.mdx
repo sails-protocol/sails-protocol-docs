@@ -49,6 +49,23 @@ The SDK automatically retries eligible GET failures. POST, PATCH and DELETE are 
 
 A successful MOCK flow does not establish real-rail readiness. Consult [provider eligibility](/concepts/settlement) before changing settlement type.
 
+## Diagnose identity and signer failures
+
+```mermaid
+flowchart TD
+    A[Authentication failed] --> B{Existing participant key available?}
+    B -->|No| C[Use your existing secure key recovery process]
+    B -->|Yes| D[Check configured node and public key]
+    D --> E[Request fresh login challenge]
+    E --> F[Sign exact UTF-8 challenge with matching key]
+    F --> G{Authentication succeeds?}
+    G -->|Yes| H[Resume session and read current state]
+    G -->|No| I[Inspect error and signer compatibility]
+    C --> J[Do not create a replacement identity automatically]
+```
+
+Do not silently register a new participant on authentication failure. A new key does not restore previous reputation, escrow access or registration. External Pubky identity integration is not available in the current Sails SDK; the existing Ed25519 flow remains the supported path. See [Authentication](/api/authentication) and [Identity](/concepts/identity).
+
 ## Diagnose interrupted communication
 
 A connected trade WebSocket does not prove successful subscription or complete message delivery. Handle server errors, request a fresh ticket on reconnect, reconcile durable trade state and use paginated message history where needed. See [WebSocket](/api/websocket).
