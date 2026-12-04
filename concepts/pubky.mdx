@@ -36,7 +36,7 @@ flowchart TD
     B --> C{"Minimum seven-day delay elapsed and no veto?"}
     C -->|No or host unavailable| D["Wait or block recovery"]
     C -->|Yes| E["Market administration may transfer"]
-    F["Homeserver transparency mirror"] -.-> B
+    B -.-> F["Homeserver transparency mirror"]
     E --> G["New economic identity; reputation not transferred"]
 ```
 
@@ -48,7 +48,7 @@ The optional Paykit/Pubky payment discovery adapter is a research RFC, not accep
 
 ## Integrator checklist
 
-Use the existing Ed25519 registration and authentication APIs today. Do not require a Pubky signer, advertise automatic identity or reputation recovery, or treat external identifiers as payout authorization. For the full design and recovery threat model, consult the [GitBook knowledge base](https://satsails.gitbook.io/satsails-docs/) and ADR-008 below. No Pubky SDK calls are documented because none are implemented.
+Use the existing Ed25519 registration and authentication APIs today. Do not require a Pubky signer, advertise automatic identity or reputation recovery, or treat external identifiers as payout authorization. For the full design and recovery threat model, consult the [GitBook ADR-008](https://satsails.gitbook.io/satsails-docs/architecture-decisions/adr-008-portable-identity-market-ownership) and ADR-008 below. No Pubky SDK calls are documented because none are implemented.
 
 ## Canonical references
 
