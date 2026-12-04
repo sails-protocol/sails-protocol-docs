@@ -46,6 +46,10 @@ The entire recovery flow above is approved direction, not implemented. The host'
 
 The optional Paykit/Pubky payment discovery adapter is a research RFC, not accepted or implemented, and outside Day 0 gates. Its proposed role is endpoint metadata discovery and supplemental receipts, never settlement authority or automatic destination substitution. Existing Sails authorization and settlement contracts remain authoritative. Nostr remains an optional interoperability ecosystem, not a mandatory Day 0 dependency.
 
+## Integrator checklist
+
+Use the existing Ed25519 registration and authentication APIs today. Do not require a Pubky signer, advertise automatic identity or reputation recovery, or treat external identifiers as payout authorization. For the full design and recovery threat model, consult the [GitBook knowledge base](https://satsails.gitbook.io/satsails-docs/) and ADR-008 below. No Pubky SDK calls are documented because none are implemented.
+
 ## Canonical references
 
 - [ADR-008](https://github.com/sails-protocol/Sails-Protocol/blob/main/docs/adr/ADR-008-portable-identity-market-ownership.md)
