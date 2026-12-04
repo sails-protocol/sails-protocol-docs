@@ -165,7 +165,7 @@ Create an offer in the reference node's internal order book. This endpoint persi
 </ParamField>
 
 <ParamField body="idempotencyKey" type="string">
-  Optional (up to 200 characters). Use a stable key for retries of the same logical request; do not reuse it with changed terms. If the outcome is uncertain, check your existing offers before creating another.
+  Optional (up to 200 characters). Use a stable key for retries of the same logical request; do not reuse it with changed terms. If omitted, a retry can create another offer. A matching completed replay retrieves the existing offer; changed execution terms, including payment details, network and description, are not the same request. The rail admission guard runs before replay handling. If the outcome is uncertain, reconcile before creating another.
 </ParamField>
 
 <CodeGroup>
@@ -204,6 +204,24 @@ curl -X POST https://your-node.example.com/v1/liquidity/offers \
 </CodeGroup>
 
 ---
+
+## Recover an interrupted offer publication
+
+```mermaid
+flowchart TD
+    A[Publish with stable request key] --> B{Response received?}
+    B -->|Yes| C[Read returned offer and current status]
+    B -->|No| D[Inspect authenticated own offers]
+    D --> E{Original outcome established?}
+    E -->|Yes| C
+    E -->|No| F[Preserve original request and key]
+    F --> G[Evaluate same-request replay under current rail rules]
+    G --> H{Still unresolved?}
+    H -->|Yes| I[Request operator reconciliation]
+    H -->|No| C
+```
+
+An offer may already be persisted even when subsequent event publication fails and the HTTP request reports an error. Reusing the same key for an unchanged request is not a guarantee that downstream events were delivered. Do not use a new key to bypass uncertainty. The own-offers endpoint returns private records and is not a lookup by idempotency key; similar offer terms alone do not prove which attempt committed.
 
 ## Get a Single Offer
 
@@ -340,7 +358,7 @@ curl https://your-node.example.com/v1/liquidity/offers/BTC/book
 
 **`GET /v1/liquidity/offers/mine`** *(authentication required)*
 
-Retrieve all offers belonging to the authenticated participant, including non-ACTIVE ones (paused, completed, cancelled). Your identity is always derived from the session — there is no `participantId` query parameter.
+Retrieve all offers belonging to the authenticated participant, including non-ACTIVE ones (paused, completed, cancelled). Your identity is always derived from the session — there is no `participantId` query parameter. The response contains full persisted offer rows, newest first, including private payment details when stored. This endpoint currently has no pagination parameters. Keep the results in the authenticated account context, not a public discovery cache.
 
 ### Request Headers
 
@@ -395,7 +413,7 @@ curl https://your-node.example.com/v1/liquidity/offers/mine \
 
 **`PATCH /v1/liquidity/offers/:id/status`** *(authentication required)*
 
-Change the status of one of your offers. You can pause an offer to temporarily hide it from discovery, re-activate it, or cancel it entirely.
+Change the status of one of your offers. You can pause an offer to hide it from discovery or request another listed status. The current service checks ownership and writes the requested enum; this is not a complete transition policy or a cancellation of existing trades. A status update does not establish rail eligibility or reserved capacity.
 
 ### Path Parameters
 
@@ -533,6 +551,7 @@ The router returns the first available provider's matching offer summary; the cu
   | `FORBIDDEN` | 403 | Attempting to modify an offer that belongs to another participant |
   | `NOT_FOUND` | 404 | The requested offer ID does not exist |
   | `RAIL_CLOSED` | 409 | New offer admission on a closed Day 0 rail |
+  | `IDEMPOTENCY_OUTCOME_UNKNOWN` | 409 | Earlier keyed creation outcome remains unresolved; reconcile before creating another |
   | `RATE_LIMIT_EXCEEDED` | 429 | Too many requests — check the `Retry-After` header |
   | `INTERNAL_ERROR` | 500 | Unexpected server error |
 </Expandable>
