@@ -253,7 +253,7 @@ await client.paymentAccounts.register(accountHash, 'PIX');
 | `submitProof({ claimId, evidence, claimedHash? })` | `Proof` (session) |
 | `issueVerificationNonce(proofId)` | `{ nonce }` (session) |
 | `verifyProof(proofId, { verdict, nonce, reason? })` | `Verification` (session) |
-| `getEvidenceBundle(claimId)` | `EvidenceBundle` (session) |
+| `getEvidenceBundle(claimId)` | Known SDK typing discrepancy: declares `EvidenceBundle` with a `claim` wrapper; runtime returns the claim record directly with nested `proofs` and `verifications`. See [OpenProof API](/api/proof). |
 | `attachEvidence(proofId, media, mimeType, wallet)` | `EvidenceReference` — hashes raw bytes, requests a wallet signature and uploads base64 media (session); no chunked/streaming upload, large video payloads not validated |
 | `anchorEvidence(evidenceReferenceId)` | `EvidenceReference` — submits a digest to the OpenTimestamps calendar (session); pending proof, `upgraded: false`, not confirmed Bitcoin anchoring. Repository upgrade/verification is not implemented. |
 | `getTradeEvidenceBundle(tradeId)` | `TradeEvidenceBundle` (session, trade party) |
