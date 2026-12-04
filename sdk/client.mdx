@@ -142,7 +142,7 @@ channel.onMessage((msg) => console.log(msg.content));
 | `updateTradeStatus(tradeId, status)` | `Trade` (session) — `ACTIVE` or `CANCELLED` |
 | `getMessages(tradeId, { limit?, offset? }?)` | `{ items, total, hasMore, nextOffset }` (session, trade party; default limit 50) |
 | `chat(tradeId, options?)` | `WebSocketChannel` — `onMessage`, `onEvent`, `send`, `leave`, `close`, `onConnectionStateChange` (`'open'`, `'reconnecting'`, `'closed'`) |
-| `reconcileTrade(tradeId, sinceMessageCreatedAt)` | Catch-up after a disconnection: `{ tradeId, currentTradeStatus, currentEscrowStatus, missedMessages }` at runtime (session) |
+| `reconcileTrade(tradeId, sinceMessageCreatedAt: Date or null)` | Catch-up after a disconnection (at most 100 missed messages, oldest first): `{ tradeId, currentTradeStatus, currentEscrowStatus, missedMessages }` at runtime (session) |
 
 See [WebSocket](/api/websocket) for the frames.
 
