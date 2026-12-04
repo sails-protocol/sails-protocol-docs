@@ -27,7 +27,7 @@ The protocol itself is a specification of interfaces, events, and behavior. The 
 
 The dotted Pubky link is approved direction, not operational integration. See [Pubky and portable identity](/concepts/pubky).
 
-For the full semantic and architectural model, consult the [GitBook knowledge base](https://satsails.gitbook.io/satsails-docs/) and canonical [Semantic Kernel](https://github.com/sails-protocol/Sails-Protocol/blob/main/docs/SEMANTIC_KERNEL.md), [Core Architecture](https://github.com/sails-protocol/Sails-Protocol/blob/main/docs/CORE_ARCHITECTURE.md) and [Trust Boundary](https://github.com/sails-protocol/Sails-Protocol/blob/main/docs/TRUST_BOUNDARY.md). This page is an integration view, not a substitute for those contracts.
+For the full semantic and architectural model, consult the [GitBook Core Architecture](https://satsails.gitbook.io/satsails-docs/architecture-overview/core_architecture) and canonical [Semantic Kernel](https://github.com/sails-protocol/Sails-Protocol/blob/main/docs/SEMANTIC_KERNEL.md), [Core Architecture](https://github.com/sails-protocol/Sails-Protocol/blob/main/docs/CORE_ARCHITECTURE.md) and [Trust Boundary](https://github.com/sails-protocol/Sails-Protocol/blob/main/docs/TRUST_BOUNDARY.md). This page is an integration view, not a substitute for those contracts.
 
 ## The external pieces
 
@@ -71,7 +71,7 @@ For the full semantic and architectural model, consult the [GitBook knowledge ba
   </Accordion>
 
   <Accordion title="4. Negotiation — how terms get agreed">
-    Each trade has a real-time channel (chat, status, escrow, presence, and risk events) relayed and stored by the node, with catch-up after disconnections. Structured, agent-to-agent negotiation is designed but not implemented.
+    Each trade has a real-time channel (chat, status, escrow, presence, and risk events) relayed and stored by the node, with catch-up after disconnections. Bounded agent proposals and counterproposals exist; these do not establish autonomous trade admission or settlement. See [AI agents](/guides/ai-agents).
 
     **API:** `WS /v1/openp2p/chat?ticket=…`, `GET /v1/openp2p/chat/:tradeId/messages`, `POST /v1/openp2p/trades/:id/reconcile`
   </Accordion>
