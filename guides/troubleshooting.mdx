@@ -68,7 +68,7 @@ Do not silently register a new participant on authentication failure. A new key 
 
 ## Diagnose interrupted communication
 
-A connected trade WebSocket does not prove successful subscription or complete message delivery. Handle server errors, request a fresh ticket on reconnect, reconcile durable trade state and use paginated message history where needed. See [WebSocket](/api/websocket).
+A connected trade WebSocket does not prove successful subscription or complete message delivery. Handle server errors, request a fresh ticket on reconnect, reconcile durable trade state and use paginated message history where needed. Normalize live `messageId`/`timestamp` to persisted `id`/`createdAt`, then merge by message ID within the trade. Do not use a timestamp or message text alone as a deduplication key. See [WebSocket message merging](/api/websocket#merge-live-messages-with-history).
 
 A peer broadcast's `deliveredTo` counts local socket writes, not remote acknowledgements. Check the HTTP offer book independently if persistent publication is required.
 
