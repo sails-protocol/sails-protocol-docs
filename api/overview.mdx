@@ -15,7 +15,7 @@ http://localhost:3000
 ```
 
 <Note>
-  Sails Protocol is self-hosted — there is no shared cloud endpoint. For development and validation, use the URL of your configured node. The reference runtime is not production-homologated.
+  Sails Protocol is self-hosted — there is no shared cloud endpoint. For development and validation, use the URL of your configured node. The reference runtime is not production-homologated. The [GitBook System Design and architecture collection](https://satsails.gitbook.io/satsails-docs/architecture-overview/core_architecture) explains the protocol-wide boundaries; this API reference describes the current reference interface.
 </Note>
 
 ## API modules
@@ -46,7 +46,7 @@ The Intent Engine lives at `/v1/intents`, outside the module convention: Intent 
 | `GET /metrics` | Prometheus metrics |
 | `GET /` | Node overview (name, protocol, version, WebSocket path) |
 
-A healthy node responds to `GET /health` with:
+Illustrative non-production `GET /health` response (not proof of economic readiness):
 
 ```json
 {
