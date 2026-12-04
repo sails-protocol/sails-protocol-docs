@@ -19,7 +19,7 @@ Sails Protocol is built from nine composable primitives. The protocol models fin
     **WHO ELSE this could happen with.** Discovery matches Intents with available offers and counterparties via P2P (HyperDHT) or an order book, using the configured node's offer book and available peer transport. Cross-operator discovery is a separate capability requiring evidence.
   </Card>
   <Card title="Negotiation" icon="comments" href="/api/trades">
-    **HOW terms get agreed.** Two identities reach agreement over a trade channel. Today that's a real-time chat channel relayed by the node (`openp2p.chat()`); structured offer/counter-offer negotiation and agent-to-agent negotiation are part of the protocol design but not implemented yet.
+    **HOW terms get agreed.** Two identities reach agreement over a trade channel. Today that's a real-time chat channel relayed by the node (`openp2p.chat()`); bounded agent proposals and counterproposals exist; they do not grant authority to admit or settle trades.
   </Card>
   <Card title="Settlement" icon="lock" href="/concepts/settlement">
     **HOW value actually moves.** Pluggable settlement providers lock and release funds according to agreed terms. Custody depends on the provider: Bitcoin MULTISIG uses a 2-of-3 script, while `WDK_USDT_EVM` is a server-custodial testnet reference. Other rails have separate eligibility and recovery constraints.
@@ -28,7 +28,7 @@ Sails Protocol is built from nine composable primitives. The protocol models fin
     **WHY to trust a counterparty.** A node-local score associated with the registered identity, reflecting settlement outcomes and applicable burned-vouch penalties. Informational ratings do not change it.
   </Card>
   <Card title="Agent" icon="robot" href="/guides/ai-agents">
-    **WHO (or what) assists a participant.** Local AI (QVAC) drafts intents and offers, assesses risk, flags social-engineering patterns, and can propose advisory dispute rulings. Bounded discovery and proposals are supported; human approval precedes trade admission. QVAC has no autonomous settlement authority.
+    **WHO (or what) assists a participant.** Local AI (QVAC) drafts intents and offers, assesses risk, flags social-engineering patterns, and can propose advisory dispute rulings. Bounded discovery and proposals are supported; the integrating application must obtain explicit human approval before separate trade admission. QVAC has no autonomous settlement authority.
   </Card>
   <Card title="Proof" icon="shield-check" href="/api/proof">
     **HOW claims and evidence are evaluated.** A structured `Claim → Proof → Verification` chain represents assertions, evidence and verification verdicts. It supports integrity and attribution checks, not automatic verification of external payment, collateral or delivery. See [OpenProof](/api/proof).
@@ -37,6 +37,8 @@ Sails Protocol is built from nine composable primitives. The protocol models fin
     **HOW a disagreement gets formally resolved.** An assigned arbiter reviews both parties' evidence (optionally alongside an advisory AI proposal) and issues a ruling signed with their own key. A ruling specifies a release, refund or split; successful execution depends on authorization, the provider and the required signatures.
   </Card>
 </CardGroup>
+
+For protocol-level semantics, consult the [Semantic Kernel](https://satsails.gitbook.io/satsails-docs/protocol-fundamentals/semantic_kernel) and [Core Architecture](https://satsails.gitbook.io/satsails-docs/architecture-overview/core_architecture). These integration examples are not normative definitions.
 
 ## How They Compose: A Full Trade
 
@@ -47,10 +49,10 @@ The following conceptual walkthrough shows how the primitives compose. It is not
     The seller creates an Ed25519 Identity and publishes a sell offer via the **Discovery** primitive (OpenLiquidity). The offer lands in the node's offer book, and can optionally be broadcast to connected peers over HyperDHT.
   </Step>
   <Step title="Buyer expresses a TradeIntent">
-    The buyer creates a `TradeIntent` — "BUY 0.01 BTC, max $46,000, via PIX" — through the **Intent** primitive. The Intent Engine routes it to the Discovery layer.
+    The buyer creates a `TradeIntent` — "BUY 0.01 BTC, max $46,000, via PIX" — through the **Intent** primitive. The standalone Intent is coordinated; the application may separately request bounded discovery/proposals. This is not trade admission.
   </Step>
   <Step title="Parties agree on the details">
-    Discovery finds offers within the Intent's limits and surfaces a match for the buyer to approve. After explicit participant approval and separate trade admission, the two parties open the trade's **Negotiation** channel and agree on the payment details.
+    Discovery may return candidate offers within the declared limits; no match is guaranteed. After explicit participant approval and separate trade admission, the two parties open the trade's **Negotiation** channel and agree on the payment details.
   </Step>
   <Step title="Settlement escrow is created and locked">
     With terms agreed, the **Settlement** primitive creates an escrow (e.g. a 2-of-3 Bitcoin multisig). The seller funds and locks it; buyer and seller keys stay on their own devices.
