@@ -203,6 +203,26 @@ flowchart TD
 
 For SPLIT, the recovered result records the buyer hash first and seller hash second. If a destination has changed since execution, a mismatch requires manual review. An incomplete split never authorizes automatic resubmission of either leg by this reconciler. This is distinct from the guarded live-operation retry path described above. See [#250](https://github.com/sails-protocol/Sails-Protocol/issues/250), [#251](https://github.com/sails-protocol/Sails-Protocol/issues/251) and the [reconciliation implementation](https://github.com/sails-protocol/Sails-Protocol/blob/main/src/modules/open-settlement/escrow-settlement-reconciliation.service.ts). Code presence does not establish production homologation.
 
+## Ark and Safe terminal-state recovery
+
+For existing LIGHTNING_HODL (Arkade) escrows and the SAFE_GUARD_EVM candidate, the terminal reconciler is limited to RELEASE and REFUND. It consumes previously persisted finalization evidence, not a live external query. Neither a bundler-accepted SUBMITTED attempt nor SUBMISSION_UNKNOWN is sufficient for automatic convergence.
+
+```mermaid
+flowchart TD
+    A[Terminal escrow without settlement result] --> B{Release or refund?}
+    B -->|Yes| C{Finalization attempt matches current pending round?}
+    C -->|Yes| D{Recorded CONFIRMED with transaction hash?}
+    D -->|Yes| E[Persist result bound to pending round]
+    E --> F{Integrity conflict?}
+    F -->|No| G[Idempotent completion effects]
+    B -->|No| M[Manual review]
+    C -->|No| M
+    D -->|No| M
+    F -->|Yes| M
+```
+
+A missing attempt, missing pending round, mismatched operation identity, missing hash, unresolved status or conflicting result requires manual review. The reconciler does not submit a replacement transaction or automatically undo a terminal state. Ark's recorded successful finalization is not independent chain finality; Safe bundler acceptance is not confirmation. See [Issue #240](https://github.com/sails-protocol/Sails-Protocol/issues/240) and [terminal reconciliation source](https://github.com/sails-protocol/Sails-Protocol/blob/main/src/modules/open-settlement/escrow-settlement-reconciliation.service.ts). This bounded implementation is not production homologation.
+
 ## Retiring a pending signing round
 
 Only the seller can withdraw a cooperative MULTISIG round that is not fully signed. Pass the exact round ID; do not assume cancellation revokes signatures already shared:
