@@ -116,11 +116,24 @@ await client.identity.authenticateWithWallet(publicKeyHex, myAdapter);
 
 ## Transaction authorization boundary
 
+```mermaid
+flowchart TD
+    A[Wallet signs identity challenge] --> B[Authenticated session]
+    B --> C[Explicit participant consent]
+    C --> D[Applicable capability grants]
+    D --> E[Separate action and policy checks]
+    E --> F[Provider-specific transaction preparation]
+    F --> G[Wallet verifies expected outcome and transaction]
+    G --> H[Applicable signatures and execution authorization]
+```
+
+This is a conceptual signing boundary, not a universal sequence for all rails. Wallet capability declarations are descriptive and do not replace consent or execution authorization. The optional adapter `disconnect()` is caller-managed; SailsClient does not invoke it automatically.
+
 Wallet-backed identity authentication does not authorize a settlement transaction. Verify the expected economic outcome and transaction contents before signing. For Bitcoin MULTISIG, the repository SDK's fee-aware verification is a separate operation, not an automatic property of the signing helper. See the [SDK reference](/sdk/client) for its current scope and outstanding activation obligations.
 
 ## Capability grants
 
-Where capability enforcement applies, obtain informed consent before issuing the relevant grants. `ensureCanonicalGrants()` self-issues any canonical grant that is not currently live; it does not distinguish a first-time grant from a previously revoked or expired one. The reference UI calls this helper after successful authentication on every login. Under ADR-004 / Issue #303, this is the intended onboarding behavior: revocation is effective immediately, but a later onboarding run may issue a new canonical grant. This is not a persistent opt-out. Third-party integrations should call the helper only at their documented consent/onboarding point and must not rerun it automatically after a user revokes a grant if they intend revocation to persist.
+Where capability enforcement applies, obtain informed consent before issuing the relevant grants. `ensureCanonicalGrants()` self-issues any canonical grant that is not currently live; it does not distinguish a first-time grant from a previously revoked or expired one. The reference UI calls this helper after successful authentication on every login. Under ADR-004 / Issue #303, this is the intended onboarding behavior: revocation blocks new gated authorization, but a later onboarding run may issue a new canonical grant. Revocation does not erase an already committed operation-bound Gate B authorization. This is not a persistent opt-out. Third-party integrations should call the helper only at their documented consent/onboarding point and must not rerun it automatically after a user revokes a grant if they intend revocation to persist.
 
 ```typescript
 await client.capabilities.ensureCanonicalGrants(participant.id);
