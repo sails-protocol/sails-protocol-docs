@@ -59,6 +59,7 @@
             "pages": [
               "concepts/protocol-primitives",
               "concepts/identity",
+              "concepts/pubky",
               "concepts/intents",
               "concepts/settlement",
               "concepts/reputation"
