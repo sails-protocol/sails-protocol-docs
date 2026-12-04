@@ -151,3 +151,7 @@ Grants are your own recorded consent, not something the wallet declaration deriv
     A correctly implemented adapter can keep keys inside its signing environment. Verify the underlying wallet's custody and signing guarantees. Required for `identity.authenticateWithWallet()`.
   </Card>
 </CardGroup>
+
+## External signer direction
+
+ADR-008 separates future Pubky signer bindings, Sails participant keys and wallet/escrow keys. The current WalletAdapter does not implement Pubky integration. See [Pubky and portable identity](/concepts/pubky).
