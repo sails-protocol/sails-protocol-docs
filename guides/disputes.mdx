@@ -92,18 +92,20 @@ await client.settlement.submitDisputeEvidence(dispute.id, {
 
 The repository SDK accepts `type`, `uri` and `note` in the descriptor, with the idempotency key as a separate third argument. For an `evidenceReferenceId`, consult the REST contract in [Settlement](/api/settlement); the current typed SDK descriptor does not declare that field.
 
-Each submission moves the dispute to `EVIDENCE_SUBMITTED`. With automated resolution enabled, it can also trigger a new automated proposal.
+A new accepted submission moves the dispute to `EVIDENCE_SUBMITTED`. With automated resolution enabled, it can also trigger a new advisory proposal. The literal key above is illustrative for one submission; persist a distinct key for each new logical submission. If the response is lost, read `settlement.getDispute(dispute.id)` and preserve the original descriptor and key. A completed replay retrieves the dispute's current record, not a guarantee that subsequent events were delivered. Do not create a new key to bypass an uncertain outcome.
 
 ## Automated proposals
 
 When QVAC proposes a ruling, the dispute becomes `AUTO_PROPOSED` with an `autoResolutionDeadline` (24 hours by default).
 
-- **Either party can contest it** before the deadline with `contestAutoResolution()`. The dispute returns to `EVIDENCE_SUBMITTED` and the assigned arbiter decides.
+- **Either party can contest it** while the server's contest window remains open with `contestAutoResolution()`. The dispute returns to `EVIDENCE_SUBMITTED` and the assigned arbiter decides.
 - **If nobody contests**, the proposal still doesn't execute. When the deadline passes, the dispute returns to the assigned arbiter, with the proposal's recommendation and reasoning kept as context.
 
 ```typescript
 await client.settlement.contestAutoResolution(dispute.id);
 ```
+
+The server decides the contest deadline using its database clock at the locked transition; a client countdown is informational. Equality at the deadline belongs to the human contest. On rejection or timeout, refresh the dispute rather than guessing whether a contest or expiry won.
 
 An advisory proposal does not supply settlement authority. An applicable signed ruling and the provider-specific execution requirements must be satisfied. Automated proposals are off unless the node enables them.
 
@@ -153,4 +155,19 @@ const recovery = await seller.settlement.initiateExpiryRecovery(escrow.id);
 | `RESOLVED` | A ruling has been recorded; independently check escrow execution and provider outcome |
 | `APPEALED` | A resolved dispute was reopened for an appeal panel |
 
-The durable record of a ruling is available to the trade's parties with `settlement.getSemanticRecord(disputeId, appealRound)`.
+The durable record of a ruling is available to the trade's parties with `settlement.getSemanticRecord(disputeId, appealRound)`. Supply the exact appeal round. An assigned arbiter can read the current dispute but does not implicitly have access to this historical endpoint.
+
+```mermaid
+flowchart TD
+    A[Read current dispute] --> B[Select exact appeal round]
+    B --> C[Read semantic record as trade party]
+    C -->|404| D[No record found for this round]
+    C -->|Record returned| E[Inspect recorded condition result]
+    E -->|UNKNOWN| F[Record exists but condition is uncertain]
+    E -->|Other result| G[Read recorded decision]
+    F --> H[Do not infer funds movement]
+    G --> H
+    H --> I[Verify escrow and provider outcome separately]
+```
+
+A missing record and a returned `UNKNOWN` condition are distinct. Neither the current dispute status nor the historical semantic record alone establishes execution.
