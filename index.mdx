@@ -36,10 +36,11 @@ flowchart TD
     E --> F[Rail-specific settlement]
     C --> G[Evidence and reputation]
     H[Local AI proposals] --> I[Human approval]
-    I --> E
+    I --> J[Separate trade admission]
+    J --> E
 ```
 
-The diagram describes component relationships, not production availability. Settlement authorization remains separate from trade admission.
+The diagram describes component relationships, not production availability. Settlement authorization remains separate from trade admission. See [economic policy and evidence](/concepts/settlement#protocol-fee-policy-collection-and-entitlement) for launch obligations, which are not active fee collection.
 
 <CardGroup cols={2}>
   <Card title="Architecture" icon="sitemap" href="/architecture">
