@@ -16,9 +16,12 @@ flowchart TD
     B --> C[Proof and evidence payload]
     C --> D[Verification verdict]
     C --> E[Optional media attachment]
-    E --> F[Verify signature over media digest]
+    E --> S[Check authenticated economic scope]
+    S --> F[Verify signature over media digest]
     F --> G[Configured evidence storage]
-    G --> H[Signed EvidenceReference]
+    G --> Q{Provider digest matches signer-bound digest?}
+    Q -->|Yes| H[Persist EvidenceReference]
+    Q -->|No| X[Reject reference persistence]
     H --> I[Optional calendar submission]
     I --> J[Pending anchor proof]
     B --> K[Evidence bundle]
@@ -31,7 +34,9 @@ flowchart TD
     J --> N[External timestamp verification]
 ```
 
-The evidence path supports integrity and attribution checks. The media storage branch and optional timestamp branch are separate from the claim and verdict. A pending anchor is not a confirmed timestamp. Independent payment checks remain separate: neither the verdict nor the timestamp alone establishes receipt or finality.
+The evidence path supports integrity and attribution checks. Claim-scope authorization precedes media storage; the storage provider is not the source of evidence truth. The media storage branch and optional timestamp branch are separate from the claim and verdict. A pending anchor is not a confirmed timestamp. Independent payment checks remain separate: neither the verdict nor the timestamp alone establishes receipt or finality.
+
+For protocol-level evidence and timestamp design, see [the canonical RFC index](https://github.com/sails-protocol/Sails-Protocol/blob/main/docs/rfcs/00-INDEX.md) in the canonical RFC collection.
 
 ## POST /v1/proof/claims
 
@@ -125,13 +130,13 @@ Issue a single-use nonce before submitting a verification verdict. The nonce is 
 }
 ```
 
-The nonce is single-use: request a new one for each verdict.
+The nonce is atomically consumed per proof; concurrent submissions using the same nonce cannot both create verdicts. Request a fresh nonce for each verdict. Issuance and verification both check economic-scope access.
 
 ---
 
 ## POST /v1/proof/proofs/:id/verify
 
-Submit a verification verdict for a proof. This records whether you — as a trade counterparty, arbiter, or QVAC agent — accept or reject the submitted evidence.
+Submit a verification verdict for a proof. This records whether you — as an authorized trade party, assigned arbiter, or creator of a non-trade claim — accept or reject the submitted evidence.
 
 ### Path Parameters
 
@@ -167,7 +172,7 @@ Submit a verification verdict for a proof. This records whether you — as a tra
 
 ## POST /v1/proof/proofs/:id/evidence
 
-Attach a media file to an existing proof as a signed `EvidenceReference`. The media bytes are stored through the node's configured evidence storage provider and never inline in the protocol record. The reference implementation includes a local-filesystem provider (development/reference only) and an S3-compatible provider adapter. The adapter's implementation and contract tests do not establish that a live bucket has been provisioned or validated. Cross-instance access, restart and redeploy durability, backup and recovery still require live operational evidence; see the [EvidenceProvider production gate](https://github.com/sails-protocol/Sails-Protocol/issues/265). Do not treat the existence of the adapter as proof of a production-ready storage deployment. OpenProof stores only a signed, hashed reference pointer. The node checks the signature over the media digest against the authenticated participant's registered key. This attributes the submission to that key; it does not establish the authenticity of the depicted event.
+Attach a media file to an existing proof as a signed `EvidenceReference`. The media bytes are stored through the node's configured evidence storage provider and never inline in the protocol record. The reference implementation includes a local-filesystem provider (development/reference only) and an S3-compatible provider adapter. The adapter's implementation and contract tests do not establish that a live bucket has been provisioned or validated. Cross-instance access, restart and redeploy durability, backup and recovery still require live operational evidence; see the [EvidenceProvider production gate](https://github.com/sails-protocol/Sails-Protocol/issues/265). Do not treat the existence of the adapter as proof of a production-ready storage deployment. OpenProof persists the signer-bound digest and signature with storage provenance. A provider-reported digest mismatch rejects reference creation; this does not itself guarantee cleanup of already-written bytes. Provider and URI are preserved by the service mutation guard; storage migration requires a new reference, not overwriting provenance. The node checks the signature over the media digest against the authenticated participant's registered key. This attributes the submission to that key; it does not establish the authenticity of the depicted event.
 
 ### Path Parameters
 
@@ -199,14 +204,20 @@ Attach a media file to an existing proof as a signed `EvidenceReference`. The me
 }
 ```
 
-### Example Response
+### Illustrative response data (HTTP 201)
+
+The route returns this record inside `{ success: true, data: reference }`. Provider and URI values depend on storage configuration; the digest and signature below are abbreviated placeholders, not valid signed evidence.
 
 ```json
 {
-  "evidenceReferenceId": "evref_001",
+  "id": "evref_001",
   "proofId": "proof_001",
-  "hash": "sha256:e3b0c44298fc1c149afb...",
+  "provider": "local",
+  "uri": "illustrative-storage-location",
+  "sha256": "e3b0c44298fc1c149afb...",
   "mimeType": "image",
+  "signature": "a1b2c3d4e5f6...",
+  "anchorProof": null,
   "createdAt": "2025-01-15T10:02:00Z"
 }
 ```
@@ -219,7 +230,7 @@ Attach a media file to an existing proof as a signed `EvidenceReference`. The me
 
 ## GET /v1/proof/claims/:id/bundle
 
-Retrieve the full evidence bundle for a single claim, including the claim itself, all associated proofs, and all verification records. Requires a session; access is limited to participants entitled to see the claim.
+Retrieve the full evidence bundle for a single claim, including the claim itself, all associated proofs, and all verification records. Requires a session. Trade-scoped claims are accessible to trade parties and the assigned arbiter under the current service relationship check; non-trade claims are accessible only to their creator. Creating a new trade-scoped claim requires trade-party membership.
 
 ### Path Parameters
 
@@ -227,36 +238,9 @@ Retrieve the full evidence bundle for a single claim, including the claim itself
   The ID of the claim whose bundle you want to retrieve.
 </ParamField>
 
-### Example Response
+### Response shape
 
-```json
-{
-  "claim": {
-    "claimId": "claim_001",
-    "claimType": "payment_sent",
-    "claimedBy": "part_abc123",
-    "createdAt": "2025-01-15T10:00:00Z"
-  },
-  "proofs": [
-    {
-      "proofId": "proof_001",
-      "evidence": {
-        "receiptUrl": "https://receipts.example.com/pix-transfer-abc123.pdf",
-        "transactionRef": "E00000000202501151025s01234567890"
-      },
-      "submittedAt": "2025-01-15T10:01:00Z"
-    }
-  ],
-  "verifications": [
-    {
-      "verificationId": "verif_001",
-      "verdict": "ACCEPTED",
-      "verifiedBy": "part_def456",
-      "verifiedAt": "2025-01-15T10:03:00Z"
-    }
-  ]
-}
-```
+The current service returns the claim record directly in the HTTP success envelope, with a nested `proofs` array and each proof's nested `verifications`. It does not return separate top-level `claim`, `proofs` and `verifications` arrays. Integrators should distinguish this route from the trade-level aggregate; check the SDK type against the actual response.
 
 ---
 
@@ -288,7 +272,7 @@ Submit an evidence digest to the configured OpenTimestamps calendar. The referen
   The ID of the `EvidenceReference` to anchor.
 </ParamField>
 
-Timestamp submission is not automatic on every evidence submission. The resulting pending `AnchorProof` is persisted and included in future evidence bundle responses; persistence is not confirmation.
+Timestamp submission requires the same claim-scope access check and is not automatic on every evidence submission. The resulting pending `AnchorProof` is persisted and included in future evidence bundle responses; persistence is not confirmation.
 
 <Tip>
   Submit a `payment_sent` claim and its evidence as soon as you pay. If the trade ends in a dispute, you can reference stored evidence from the dispute (`evidenceReferenceId`), and the bundle can help the arbiter assess evidence. A matching hash or timestamp is not a substitute for independently checking payment receipt.
