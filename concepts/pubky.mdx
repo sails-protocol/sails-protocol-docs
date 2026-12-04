@@ -1,0 +1,54 @@
+---
+title: "Pubky and portable identity"
+description: "Approved architectural direction for external identity, device authorization and market ownership recovery; separate Paykit research."
+---
+
+<Warning>
+  ADR-008 was accepted as architectural direction on November 23, 2026. Pubky is not implemented in the reference runtime or SDK; lab prototypes are evidence only. This page describes design, not an integration tutorial or production capability.
+</Warning>
+
+## Separation of responsibilities
+
+Pears carries messages; Pubky identifies and authorizes devices in the proposed integration; Sails records and verifies economic coordination; the wallet moves funds. Pubky is the prioritized external identity integration for the reference implementation, not a mandatory dependency for conforming implementations.
+
+```mermaid
+flowchart TD
+    P["Pubky signer - approved direction"] -.->|Scoped identity binding| S["Sails Participant key - implemented"]
+    T["Pears transport - implemented"] --> N["Sails node and SDK - implemented"]
+    S --> N
+    N --> W["Wallet and rail-specific execution"]
+    P -.-> M["Market ownership recovery - approved direction"]
+```
+
+Dotted links represent non-operational design. External identity, transport identity, participant identity and funds authority are separate. Pubky does not derive or hold the wallet seed or escrow keys.
+
+## Recovery boundaries (approved direction, not implemented)
+
+| Domain | Planned boundary |
+| --- | --- |
+| Social data | First release keeps contacts, groups and favorites on the device; encrypted homeserver records depend on verified scoped encryption support. |
+| Market ownership | Declared recovery authority can authorize a new participant key for market administration only; default is the owner's Pubky signer, optional k-of-n. |
+| Escrow keys | Separate encrypted local backup requested while an escrow is open; no guarantee of recovery through identity restoration. |
+
+```mermaid
+flowchart TD
+    A["Restore signer and approve new key binding"] --> B["Host records proposed recovery"]
+    B --> C{"Minimum seven-day delay elapsed and no veto?"}
+    C -->|No or host unavailable| D["Wait or block recovery"]
+    C -->|Yes| E["Market administration may transfer"]
+    F["Homeserver transparency mirror"] -.-> B
+    E --> G["New economic identity; reputation not transferred"]
+```
+
+The entire recovery flow above is approved direction, not implemented. The host's append-only record and database clock govern the delay; the homeserver is only a transparency mirror. A valid veto cancels recovery; competing pending recoveries freeze the market. Seven days is a minimum security period, not a service guarantee. Recovery never authorizes spending, escrow, fees or disputes. Third-party SDK verification and host-trust limitations are specified in ADR-008.
+
+## Separate research: Paykit
+
+The optional Paykit/Pubky payment discovery adapter is a research RFC, not accepted or implemented, and outside Day 0 gates. Its proposed role is endpoint metadata discovery and supplemental receipts, never settlement authority or automatic destination substitution. Existing Sails authorization and settlement contracts remain authoritative. Nostr remains an optional interoperability ecosystem, not a mandatory Day 0 dependency.
+
+## Canonical references
+
+- [ADR-008](https://github.com/sails-protocol/Sails-Protocol/blob/main/docs/adr/ADR-008-portable-identity-market-ownership.md)
+- [System Design, section 14](https://github.com/sails-protocol/Sails-Protocol/blob/main/docs/SYSTEM_DESIGN.md)
+- [Identity Architecture Discovery](https://github.com/sails-protocol/Sails-Protocol/blob/main/docs/IDENTITY_ARCHITECTURE_DISCOVERY.md)
+- [Paykit research RFC](https://github.com/sails-protocol/Sails-Protocol/blob/main/docs/rfcs/RFC-DRAFT-paykit-pubky-payment-discovery.md)
