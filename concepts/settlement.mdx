@@ -155,13 +155,9 @@ See the [Day 0 economic gate](https://github.com/sails-protocol/Sails-Protocol/i
 
 ## Crash recovery
 
-Reconciliation uses durable state and provider observations to determine what happened. Recovery guarantees depend on the rail and the available evidence; uncertain outcomes must not be treated as permission to retry a payment.
+An interrupted request is not evidence of a failed settlement. Read the escrow and applicable pending round, retain transaction identifiers and request operator reconciliation when the outcome is uncertain. Do not automatically submit a replacement, change the agreed destination or mark the trade complete.
 
-For WDK, a recorded submitted transaction can be checked by receipt; an unknown submission without a hash blocks automatic resubmission. For existing Ark escrows and the Safe candidate, terminal RELEASE/REFUND recovery consumes only a recorded CONFIRMED attempt with a transaction hash bound to the current pending round; it does not query external finality or submit a replacement. Unresolved finalization requires manual review; bundler acceptance is not chain confirmation. See [Ark and Safe recovery](/guides/escrow-lifecycle#ark-and-safe-terminal-state-recovery). For Bitcoin MULTISIG, reconcile the exact transaction against chain evidence rather than assuming an explorer error means failure. See the [provider-specific recovery diagram](/guides/escrow-lifecycle#recovery-and-uncertain-execution).
-
-For WDK terminal-state restart recovery, RELEASE/REFUND require corroborated destination and full amount; SPLIT requires both legs confirmed, matching destinations and a recorded amount sum equal to the locked amount. The terminal reconciler never sends a new transfer. See the [WDK recovery flow](/guides/escrow-lifecycle#wdk-terminal-state-recovery-after-restart). The WDK reference remains production-ineligible.
-
-See the [Escrow Lifecycle guide](/guides/escrow-lifecycle) for the full walkthrough and the [Settlement API](/api/settlement) for every endpoint.
+The [integration recovery checklist](/guides/escrow-lifecycle#recovery-and-uncertain-execution) covers provider-specific behavior. The [canonical reconciler](https://github.com/sails-protocol/Sails-Protocol/blob/main/src/modules/open-settlement/escrow-settlement-reconciliation.service.ts) documents internal restart logic. Provider support and production eligibility remain separate.
 
 ## Further architecture reading
 
