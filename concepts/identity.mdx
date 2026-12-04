@@ -42,7 +42,7 @@ console.log('Participant ID:', participant.id);
 ```
 
 <Warning>
-  Store your private key securely. Sails does not store your private key anywhere on its servers — if you lose it, you lose access to your identity and your accumulated reputation. Back it up in encrypted storage before doing anything else.
+  Store your private key securely. The participant authentication flow does not require the node to receive your private key. If you permanently lose the participant key, there is no implemented identity-key recovery or automatic reputation transfer. Preserve it using an appropriate encrypted backup or compatible signer. This is separate from wallet and escrow custody.
 </Warning>
 
 ## Authentication
@@ -96,7 +96,7 @@ await client.identity.authenticateWithWallet(walletPublicKeyHex, walletAdapter);
 // walletAdapter must implement signMessage(message: Uint8Array): Promise<Uint8Array>
 ```
 
-The wallet's `signMessage()` must produce an **Ed25519** signature with the key whose public key you registered — that's what the node verifies. Hardware-backed signers work as long as they sign Ed25519. (`createWithPublicKey()` is deprecated: a bare public key can't prove possession.)
+The wallet's `signMessage()` must produce an **Ed25519** signature with the key whose public key you registered — that's what the node verifies. Hardware-backed signers must support the exact required Ed25519 message format and registered key; verify actual device compatibility before deployment. (`createWithPublicKey()` is deprecated: a bare public key can't prove possession.)
 
 ## Fetching Participant Profiles
 
