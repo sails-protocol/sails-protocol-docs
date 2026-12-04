@@ -22,6 +22,27 @@ flowchart TD
 
 Dotted links represent non-operational design. External identity, transport identity, participant identity and funds authority are separate. Pubky does not derive or hold the wallet seed or escrow keys.
 
+## Planned onboarding choices — draft, not available
+
+The CTO's December 3 handoff authorizes bounded integration preparation, not release. Passport (optional Google-assisted recovery) and Ring (independent signer) are alternative entrypoints for the same portable Pubky identity. The current Sails participant registration and authentication flow remains unchanged.
+
+```mermaid
+flowchart TD
+    A[Integrating application] -.-> P[Passport - optional]
+    A -.-> R[Ring - optional]
+    P -.-> G[Independently verify scoped Pubky grant]
+    R -.-> G
+    A --> S[Existing Sails participant proof]
+    G -.-> B[Planned verified identity binding]
+    S -.-> B
+    S --> N[Existing Sails session]
+    B -.-> E[External identity association only]
+```
+
+Dashed paths are planned, not implemented. A popup callback, email address or Homeserver session is not proof of Sails identity. No Google account, OAuth credentials, root private key or wallet seed is required by Sails. A Passport recovery does not restore a Sails participant key, escrow keys or reputation automatically.
+
+Before publishing executable examples, validate the actual released upstream SDK version, grant artifact and scope, replay protection, revocation, cancellation, popup/redirect and QR/deeplink behavior on supported devices. Do not invent Sails SDK methods. See the [CTO integration handoff](https://github.com/sails-protocol/Sails-Protocol/issues/221#issuecomment-7398725745).
+
 ## Recovery boundaries (approved direction, not implemented)
 
 | Domain | Planned boundary |
@@ -41,6 +62,10 @@ flowchart TD
 ```
 
 The entire recovery flow above is approved direction, not implemented. The host's append-only record and database clock govern the delay; the homeserver is only a transparency mirror. A valid veto cancels recovery; competing pending recoveries freeze the market. Seven days is a minimum security period, not a service guarantee. Recovery never authorizes spending, escrow, fees or disputes. Third-party SDK verification and host-trust limitations are specified in ADR-008.
+
+## Separate future research: Pubky Backup
+
+The owner directed optional post-Day-0 research into eligible Homeserver data export and recovery. This is distinct from signer recovery, not a Day-0 or Partner Beta dependency, and cannot restore wallet private keys or override canonical economic state. The roadmap candidate [#850](https://github.com/sails-protocol/Sails-Protocol/pull/850) awaits independent review.
 
 ## Separate research: Paykit
 
