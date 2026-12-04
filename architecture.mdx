@@ -98,7 +98,7 @@ The protocol itself is a specification of interfaces, events, and behavior. The 
   </Accordion>
 </AccordionGroup>
 
-Two Core components work across the primitives without being primitives themselves: the **Capability Registry** (a participant's recorded consent to gated actions, enforced when the reference node enables capability enforcement; production admission remains subject to validation) and the **Policy Engine** (rules that govern how primitives behave).
+Two Core components work across the primitives without being primitives themselves: the **Capability Registry** (a participant's recorded consent to gated actions, enforced when enabled; the reference node refuses production startup unless ENFORCE_CAPABILITIES=true (Issue #303). Production admission remains subject to separate validation) and the **Policy Engine** (rules that govern how primitives behave).
 
 ## Economic execution boundary
 
