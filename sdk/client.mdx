@@ -185,9 +185,9 @@ const { complete } = await client.settlement.submitTransactionSignature(escrow.i
 | `approveRelease(escrowId)` / `getReleaseApprovals(escrowId)` | Two-person approval (session) |
 | `dispute(escrowId, reason, evidence?)` | `Dispute` (session) |
 | `initiateExpiryRecovery(escrowId)` | `Dispute` — initiates a recovery process for an expired escrow; does not guarantee recovery. |
-| `listDisputes(pagination?)` | Disputes assigned to you as arbiter (session) |
+| `listDisputes({ limit?, offset? }?)` | `PaginatedDisputes`: `{ disputes, total, hasMore }`; assigned to the session actor, newest first; default 10, max 50. |
 | `getDispute(disputeId)` | `Dispute` (session, party or arbiter) |
-| `getSemanticRecord(disputeId, appealRound)` | Durable ruling record (session, party) |
+| `getSemanticRecord(disputeId, appealRound)` | Durable ruling record for the exact round (session, trade party only); missing record is distinct from `conditionResult: UNKNOWN`. |
 | `submitDisputeEvidence(disputeId, descriptor, idempotencyKey?)` | `Dispute` (session, party); typed descriptor accepts `type`, `uri?`, `note?`. The REST evidence-reference field is not declared in this SDK descriptor. |
 | `contestAutoResolution(disputeId)` | `Dispute` (session, party) |
 | `resolveDisputeWithWallet(disputeId, ruling, wallet, releaseToAddress?, refundToAddress?, splitBuyerBps?)` | `Dispute` — builds and wallet-signs the ruling (assigned arbiter) |
