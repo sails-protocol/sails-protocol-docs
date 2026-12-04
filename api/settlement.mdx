@@ -200,6 +200,12 @@ If a trade breaks down, either party can open a dispute. An arbiter is assigned,
 
 Dispute statuses: `OPENED`, `EVIDENCE_SUBMITTED`, `AUTO_PROPOSED`, `ARBITRATED`, `RESOLVED`, `APPEALED`.
 
+### List assigned disputes
+
+**`GET /v1/settlement/disputes`** (session required)
+
+Returns the authenticated caller's assigned disputes, newest first. Query parameters: `limit` (1–50, default 10) and `offset` (non-negative, default 0). The HTTP 200 envelope contains `data: { disputes, total, hasMore }`. The SDK returns this object directly. There is no arbitrary arbiter ID parameter and no status filter on this route. The result is not a public dispute feed or a guarantee that the caller may execute every listed ruling. Offset pagination may shift as assignments change.
+
 ### Open a dispute
 
 **`POST /v1/settlement/escrow/:id/dispute`**
