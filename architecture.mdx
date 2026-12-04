@@ -18,11 +18,14 @@ flowchart TD
     H --> P[Pears HyperDHT primary]
     H --> R[WebSocket relay fallback]
     D --> I[QVAC advisory inference]
+    J[Pubky identity - approved direction] -.-> C
 ```
 
 Provider existence does not establish production eligibility. See [Settlement](/concepts/settlement).
 
 The protocol itself is a specification of interfaces, events, and behavior. The node is one implementation of it; any implementation that satisfies the contracts is a valid Sails node.
+
+The dotted Pubky link is approved direction, not operational integration. See [Pubky and portable identity](/concepts/pubky).
 
 ## The external pieces
 
