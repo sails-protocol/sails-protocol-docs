@@ -336,31 +336,31 @@ function ProofPanel({ claimId }: { claimId: string }) {
 `@satsails/sdk-react` ships ready-to-use components for the most common P2P trading UI patterns. Import them alongside the hooks — no extra configuration required.
 
 <CardGroup cols={2}>
-  <Card title="TradeCard" icon="rectangle-history" href="/sdk/react-hooks#tradecard">
+  <Card title="TradeCard" icon="rectangle-history">
     Renders a full trade card showing status, asset, amount, and counterparty.
     ```tsx
     <TradeCard trade={trade} />
     ```
   </Card>
-  <Card title="TradeStatusBadge" icon="circle-dot" href="/sdk/react-hooks#tradestatusbadge">
+  <Card title="TradeStatusBadge" icon="circle-dot">
     A colored pill showing the current trade status (e.g. `ACTIVE`, `CANCELLED`).
     ```tsx
     <TradeStatusBadge status={trade.status} />
     ```
   </Card>
-  <Card title="EscrowStatusBadge" icon="lock" href="/sdk/react-hooks#escrowstatusbadge">
+  <Card title="EscrowStatusBadge" icon="lock">
     A colored pill showing the current escrow status (e.g. `FUNDS_LOCKED`, `COMPLETED`).
     ```tsx
     <EscrowStatusBadge status={escrow.status} />
     ```
   </Card>
-  <Card title="ReputationBadge" icon="star" href="/sdk/react-hooks#reputationbadge">
+  <Card title="ReputationBadge" icon="star">
     Fetches and displays a participant's trust score inline.
     ```tsx
     <ReputationBadge participantId={id} />
     ```
   </Card>
-  <Card title="Skeleton" icon="spinner" href="/sdk/react-hooks#skeleton">
+  <Card title="Skeleton" icon="spinner">
     A loading placeholder that matches the dimensions of the content it replaces.
     ```tsx
     <Skeleton />
