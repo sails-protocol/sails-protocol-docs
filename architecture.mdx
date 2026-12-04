@@ -1,7 +1,7 @@
 ---
-title: "Sails Protocol: WDK, Pears, QVAC Architecture Guide"
+title: "Sails integration architecture"
 sidebarTitle: "Architecture"
-description: "How a Sails node is put together: the protocol modules and nine primitives, the settlement providers, and how WDK, Pears, and QVAC fit in."
+description: "How a Sails node is put together: the protocol modules and nine primitives, the settlement providers, and how WDK, Pears, QVAC and the planned Pubky integration fit in."
 ---
 
 A Sails deployment is a **node** — the TypeScript reference implementation — that your application talks to over HTTP and WebSocket, usually through the Sails P2P Trading SDK. The node runs the protocol modules on PostgreSQL and Redis, and plugs in external technology where it adds real value: settlement providers for moving assets, Pears for peer-to-peer transport, and QVAC for local AI.
@@ -27,6 +27,8 @@ The protocol itself is a specification of interfaces, events, and behavior. The 
 
 The dotted Pubky link is approved direction, not operational integration. See [Pubky and portable identity](/concepts/pubky).
 
+For the full semantic and architectural model, consult the [GitBook knowledge base](https://satsails.gitbook.io/satsails-docs/) and canonical [Semantic Kernel](https://github.com/sails-protocol/Sails-Protocol/blob/main/docs/SEMANTIC_KERNEL.md), [Core Architecture](https://github.com/sails-protocol/Sails-Protocol/blob/main/docs/CORE_ARCHITECTURE.md) and [Trust Boundary](https://github.com/sails-protocol/Sails-Protocol/blob/main/docs/TRUST_BOUNDARY.md). This page is an integration view, not a substitute for those contracts.
+
 ## The external pieces
 
 <CardGroup cols={3}>
@@ -36,6 +38,10 @@ The dotted Pubky link is approved direction, not operational integration. See [P
 
   <Card title="Pears" icon="network-wired">
     Holepunch's HyperDHT provides optional participant-scoped peer discovery, per-trade topics and offer announcements. Transport startup can fall back to WebSocket Relay, which does not supply DHT topics. These paths complement the HTTP and trade WebSocket APIs. See [Peers](/api/peers).
+  </Card>
+
+  <Card title="Pubky (planned)" icon="fingerprint" href="/concepts/pubky">
+    Prioritized external identity and device authorization direction. No SDK or runtime integration is available yet; not a mandatory protocol dependency.
   </Card>
 
   <Card title="QVAC" icon="microchip-ai">
@@ -95,7 +101,7 @@ The dotted Pubky link is approved direction, not operational integration. See [P
   </Accordion>
 
   <Accordion title="9. Dispute — how disagreements resolve">
-    An assigned arbiter reviews evidence and issues a ruling signed with their own key; the node verifies it before coordinating the applicable execution path. A recorded ruling is not proof of completed settlement. QVAC may add an advisory proposal that either party can contest; it never executes on its own. Appeals are available under market arbitration.
+    An assigned arbiter reviews evidence and issues a ruling signed with their own key; the node verifies it before coordinating the applicable execution path. A recorded ruling is not proof of completed settlement. QVAC may add an advisory proposal that either party can contest; it never executes on its own. Appeal paths exist under market arbitration, which is not eligible for Day 0 production.
 
     **API:** `POST /v1/settlement/escrow/:id/dispute`, `POST /v1/settlement/disputes/:id/resolve`
   </Accordion>
