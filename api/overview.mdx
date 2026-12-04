@@ -97,7 +97,7 @@ The HTTP status code carries the outcome (`200` OK, `201` Created). Error respon
 }
 ```
 
-Every error includes a `requestId` that matches the node's log line for that request — include it when you report an issue.
+Include the `requestId` when available in an error response to help correlate the node's logs. Transport failures or non-HTTP responses need separate handling.
 
 | `error` | HTTP status | Meaning |
 | --- | --- | --- |
@@ -121,11 +121,11 @@ Authorization: Bearer <your-session-token>
 
 Sails uses Ed25519 challenge-response authentication — no passwords or API keys. Your participant ID is always derived from the session, never from the request body. See [Authentication](/api/authentication) for the full flow.
 
-WebSocket connections can't carry an `Authorization` header, so they authenticate with a short-lived, single-use ticket from `POST /v1/identity/ws-ticket`. See [WebSocket](/api/websocket).
+Browser WebSocket APIs cannot set a custom `Authorization` header, so they authenticate with a short-lived, single-use ticket from `POST /v1/identity/ws-ticket`. See [WebSocket](/api/websocket).
 
 ## Amounts
 
-All financial amounts are **decimal strings** (for example `"0.0015"`), never JSON numbers. This keeps exact precision across languages and runtimes.
+Financial amount and price fields use **decimal strings** (for example `"0.0015"`) at the public contract boundary. This avoids encoding the input as a JSON floating-point number; it does not establish exact arithmetic at every internal calculation. The current trade admission service, for example, computes `totalUsd` using JavaScript `Number` multiplication and `toFixed(8)`. Do not infer completed deterministic multi-fiat accounting from the wire format alone.
 
 ## Versioning
 
