@@ -215,7 +215,7 @@ Returns the authenticated caller's assigned disputes, newest first. Query parame
 </ParamField>
 
 <ParamField body="evidence" type="array">
-  Optional initial evidence. Each item: `{ type, uri?, note?, evidenceReferenceId?, externalReference? }`. Use `evidenceReferenceId` to point at media stored through [Proof](/api/proof).
+  Optional initial evidence, at most 20 descriptors per opening request. More than 20 returns HTTP 400 before lookup or state change. This is not a total dispute evidence cap; submit additional descriptors individually through the evidence route. Each item: `{ type, uri?, note?, evidenceReferenceId?, externalReference? }`. Use `evidenceReferenceId` to point at media stored through [Proof](/api/proof).
 </ParamField>
 
 Moves the escrow to `DISPUTED`, persists the dispute, and assigns an arbiter.
