@@ -75,6 +75,8 @@ const dispute = await buyer.settlement.dispute(
 );
 ```
 
+The opening request accepts at most 20 evidence descriptors. Additional evidence is submitted one descriptor per call while the dispute permits it. An oversized opening request is rejected before any state change.
+
 You don't need to send the dispute ID to your counterparty — they find it on the escrow (`settlement.get(escrowId)` returns `disputes`).
 
 <Tip>
