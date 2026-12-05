@@ -20,9 +20,11 @@ flowchart TD
     B --> H[Score and trade counters]
     H --> I[Counterparty assessment]
     J[Independent checks] --> I
+    K[Payment-account trust view] --> I
+    L[Account attestation flag] --> K
 ```
 
-Ratings are separate from the score. A high score alone is not proof of identity, payment reliability or cross-node portability. The current numeric score is not a normalized percentage.
+Payment-account trust is a separate node-local signal: the current attestation flag does not establish a verified completed trade, and its computed limit is not enforced in economic admission. See [Payment accounts](/api/settlement#payment-accounts). Ratings are separate from the score. A high score alone is not proof of identity, payment reliability or cross-node portability. The current numeric score is not a normalized percentage.
 
 ## How Scores Are Calculated
 
@@ -46,10 +48,10 @@ The current reference service applies +2 for a positive outcome, -5 for a negati
 const score = await client.reputation.get(participantId);
 console.log('Score:', score.total);
 console.log('Trades:', score.totalTrades);
-console.log('Dispute rate:', score.disputeRate); // lower is better
+console.log('Dispute rate:', score.disputeRate); // node-local ratio, not a bounded risk probability
 ```
 
-Use `total` together with `totalTrades` and `disputeRate` when deciding whether to trade with a counterparty — a high score from few trades means less than the same score from many.
+Use `total` together with `totalTrades` and `disputeRate` when deciding whether to trade with a counterparty — interpret the counters in context rather than treating them as calibrated risk probabilities. Do not automatically approve a trade based on these indicators.
 
 ## Submitting a Rating
 
