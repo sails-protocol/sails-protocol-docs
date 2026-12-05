@@ -26,7 +26,10 @@ When a trade goes wrong — the buyer says they paid but the seller won't releas
 
 ```mermaid
 flowchart TD
-    A[Dispute opened] --> B[Evidence review]
+    O[Opening request] --> P{At most 20 initial descriptors?}
+    P -->|No| Q[Reject before state change]
+    P -->|Yes| A[Dispute opened if other checks pass]
+    A --> B[Evidence review]
     B --> C{Advisory AI enabled?}
     C -->|Yes| D[Optional proposal]
     C -->|No| E[Assigned arbiter review]
