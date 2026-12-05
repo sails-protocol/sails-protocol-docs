@@ -183,7 +183,7 @@ const { complete } = await client.settlement.submitTransactionSignature(escrow.i
 | `cancelPendingTransaction(escrowId, pendingTransactionId)` | `{ outcome, pendingTransactionId, retirementId?, note? }` — seller-only retirement of an incomplete cooperative MULTISIG round; not cryptographic revocation |
 | `getPendingTransaction(escrowId)` | `EscrowPendingTransaction` — authenticated trade party or assigned arbiter; partial signatures are stripped from the HTTP response; throws `SailsNotFoundError` when none |
 | `approveRelease(escrowId)` / `getReleaseApprovals(escrowId)` | Two-person approval (session) |
-| `dispute(escrowId, reason, evidence?)` | `Dispute` (session) |
+| `dispute(escrowId, reason, evidence?)` | `Dispute` (session); at most 20 initial evidence descriptors per opening request. |
 | `initiateExpiryRecovery(escrowId)` | `Dispute` — initiates a recovery process for an expired escrow; does not guarantee recovery. |
 | `listDisputes({ limit?, offset? }?)` | `PaginatedDisputes`: `{ disputes, total, hasMore }`; assigned to the session actor, newest first; default 10, max 50. |
 | `getDispute(disputeId)` | `Dispute` (session, party or arbiter) |
