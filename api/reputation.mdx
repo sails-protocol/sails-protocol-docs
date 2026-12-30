@@ -45,7 +45,7 @@ OpenReputation exposes each participant's trust score and trade history counters
 </ResponseField>
 
 <ResponseField name="disputeRate" type="number">
-  Disputes divided by completed trades (`0` with no trades).
+  Frozen legacy counter ratio: disputes divided by completed trades (`0` with no completed trades). It may exceed 1 and is not a bounded risk probability. Current source also returns additive `disputedTrades`, `disputeBase` and `disputeRateByTrade` (older nodes may omit them). The latter is a bounded per-trade ratio with zero for an empty base, not evidence of culpability or fraud; consult the [canonical calculation](https://github.com/sails-protocol/Sails-Protocol/blob/main/src/modules/open-reputation/dispute-stats.ts).
 </ResponseField>
 
 <ResponseField name="totalTrades" type="number">
